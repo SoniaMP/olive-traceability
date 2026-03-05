@@ -9,9 +9,11 @@ import {
   getTraceTokenPDA,
   getPendingTransferPDA,
   getTokenBalancePDA,
+  getProcessPDA,
+  getCertificatePDA,
 } from "@/lib/utils/pda";
 
-type Role = Traza["types"][3]["type"]["variants"][number]["name"];
+export type Role = Traza["types"][6]["type"]["variants"][number]["name"];
 
 /**
  * Register a role request
@@ -19,16 +21,13 @@ type Role = Traza["types"][3]["type"]["variants"][number]["name"];
 export async function registerRole(
   program: Program<Traza>,
   wallet: PublicKey,
-  role: Role
+  role: Role,
 ): Promise<string> {
   const [pendingRolePDA] = getPendingRolePDA(wallet);
   const [roleRegistryPDA] = getRoleRegistryPDA(wallet);
 
-  // Create role enum variant
   const roleVariant: any = {};
   roleVariant[role] = {};
-
-  console.log("Registering role:", { wallet: wallet.toString(), role, roleVariant });
 
   const tx = await program.methods
     .registerRole(roleVariant)
@@ -40,7 +39,6 @@ export async function registerRole(
     } as any)
     .rpc();
 
-  console.log("Register role transaction:", tx);
   return tx;
 }
 
@@ -50,7 +48,7 @@ export async function registerRole(
 export async function validateRole(
   program: Program<Traza>,
   authority: PublicKey,
-  targetWallet: PublicKey
+  targetWallet: PublicKey,
 ): Promise<string> {
   const [configPDA] = getConfigPDA();
   const [pendingRolePDA] = getPendingRolePDA(targetWallet);
@@ -75,7 +73,7 @@ export async function validateRole(
  */
 export async function initializeProgram(
   program: Program<Traza>,
-  authority: PublicKey
+  authority: PublicKey,
 ): Promise<string> {
   const [configPDA] = getConfigPDA();
 
@@ -86,7 +84,7 @@ export async function initializeProgram(
       authority: authority,
       systemProgram: SystemProgram.programId,
     } as any)
-    .rpc();
+    .rpc({ skipPreflight: true });
 
   return tx;
 }
@@ -100,7 +98,7 @@ export async function createToken(
   mint: Keypair,
   amount: bigint,
   metadata: string,
-  sourceTokenMints?: PublicKey[]
+  sourceTokenMints?: PublicKey[],
 ): Promise<string> {
   const [traceTokenPDA] = getTraceTokenPDA(mint.publicKey);
   const [creatorBalancePDA] = getTokenBalancePDA(mint.publicKey, creator);
@@ -122,7 +120,7 @@ export async function createToken(
         pubkey: getTraceTokenPDA(mintPk)[0],
         isSigner: false,
         isWritable: false,
-      }))
+      })),
     )
     .rpc();
 
@@ -137,7 +135,7 @@ export async function initiateTransfer(
   from: PublicKey,
   to: PublicKey,
   tokenMint: PublicKey,
-  amount: bigint
+  amount: bigint,
 ): Promise<string> {
   const [traceTokenPDA] = getTraceTokenPDA(tokenMint);
   const [fromBalancePDA] = getTokenBalancePDA(tokenMint, from);
@@ -169,12 +167,16 @@ export async function acceptTransfer(
   program: Program<Traza>,
   receiver: PublicKey,
   tokenMint: PublicKey,
-  sender: PublicKey
+  sender: PublicKey,
 ): Promise<string> {
   const [traceTokenPDA] = getTraceTokenPDA(tokenMint);
   const [fromBalancePDA] = getTokenBalancePDA(tokenMint, sender);
   const [toBalancePDA] = getTokenBalancePDA(tokenMint, receiver);
-  const [pendingTransferPDA] = getPendingTransferPDA(tokenMint, sender, receiver);
+  const [pendingTransferPDA] = getPendingTransferPDA(
+    tokenMint,
+    sender,
+    receiver,
+  );
   const [roleRegistryPDA] = getRoleRegistryPDA(receiver);
 
   const tx = await program.methods
@@ -187,6 +189,104 @@ export async function acceptTransfer(
       roleRegistry: roleRegistryPDA,
       to: receiver,
       systemProgram: SystemProgram.programId,
+    } as any)
+    .rpc();
+
+  return tx;
+}
+
+/**
+ * Record a process for a token (Factory only)
+ */
+export async function recordProcess(
+  program: Program<Traza>,
+  operator: PublicKey,
+  tokenMint: PublicKey,
+  processCount: number,
+  processType: string,
+  location: string,
+  inputQuantity: bigint,
+  outputQuantity: bigint,
+  metadata: string,
+): Promise<string> {
+  const [traceTokenPDA] = getTraceTokenPDA(tokenMint);
+  const [processPDA] = getProcessPDA(tokenMint, processCount);
+  const [roleRegistryPDA] = getRoleRegistryPDA(operator);
+
+  const tx = await program.methods
+    .recordProcess(
+      processType,
+      location,
+      new BN(inputQuantity.toString()),
+      new BN(outputQuantity.toString()),
+      metadata,
+    )
+    .accounts({
+      traceToken: traceTokenPDA,
+      process: processPDA,
+      roleRegistry: roleRegistryPDA,
+      operator: operator,
+      systemProgram: SystemProgram.programId,
+    } as any)
+    .rpc();
+
+  return tx;
+}
+
+/**
+ * Issue a certificate for a token
+ */
+export async function issueCertificate(
+  program: Program<Traza>,
+  issuerWallet: PublicKey,
+  tokenMint: PublicKey,
+  certCount: number,
+  certType: string,
+  issuerName: string,
+  documentHash: string,
+  expiryDate: number,
+): Promise<string> {
+  const [traceTokenPDA] = getTraceTokenPDA(tokenMint);
+  const [certificatePDA] = getCertificatePDA(tokenMint, certCount);
+  const [configPDA] = getConfigPDA();
+  const [roleRegistryPDA] = getRoleRegistryPDA(issuerWallet);
+
+  const tx = await program.methods
+    .issueCertificate(
+      certType,
+      issuerName,
+      documentHash,
+      new BN(expiryDate),
+    )
+    .accounts({
+      traceToken: traceTokenPDA,
+      certificate: certificatePDA,
+      programConfig: configPDA,
+      roleRegistry: roleRegistryPDA,
+      issuerWallet: issuerWallet,
+      systemProgram: SystemProgram.programId,
+    } as any)
+    .rpc();
+
+  return tx;
+}
+
+/**
+ * Revoke a certificate (Authority only)
+ */
+export async function revokeCertificate(
+  program: Program<Traza>,
+  authority: PublicKey,
+  certificateAddress: PublicKey,
+): Promise<string> {
+  const [configPDA] = getConfigPDA();
+
+  const tx = await program.methods
+    .revokeCertificate()
+    .accounts({
+      programConfig: configPDA,
+      certificate: certificateAddress,
+      authority: authority,
     } as any)
     .rpc();
 

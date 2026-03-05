@@ -9,6 +9,7 @@ import { acceptTransfer } from "@/lib/solana/instructions";
 import { TransferForm } from "@/components/transfer/TransferForm";
 import { formatAddress, formatAmount } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
+import { ArrowLeftRight, Send, Inbox, Mail, Loader2 } from "lucide-react";
 
 export default function TransfersPage() {
   const { publicKey } = useWallet();
@@ -24,7 +25,6 @@ export default function TransfersPage() {
 
   const handleAcceptTransfer = async (tokenMint: string, sender: string) => {
     if (!program || !publicKey) return;
-
     setAcceptingTransfer(tokenMint);
     setError(null);
 
@@ -41,201 +41,128 @@ export default function TransfersPage() {
     }
   };
 
-  // Enrich balances with metadata from TraceToken
   useEffect(() => {
     const enrichTokens = async () => {
-      if (!program || !program.account || balances.length === 0) {
-        setTokens([]);
-        return;
-      }
-
+      if (!program || !program.account || balances.length === 0) { setTokens([]); return; }
       setEnriching(true);
       try {
         const enriched = await Promise.all(
           balances.map(async (balance) => {
             try {
               const tokenAccounts = await (program.account as any).traceToken.all([
-                {
-                  memcmp: {
-                    offset: 8,
-                    bytes: balance.tokenMint.toBase58(),
-                  },
-                },
+                { memcmp: { offset: 8, bytes: balance.tokenMint.toBase58() } },
               ]);
-
-              if (tokenAccounts.length === 0) {
-                return {
-                  mint: balance.tokenMint,
-                  amount: balance.balance,
-                  metadata: balance.tokenMint.toString(),
-                  creator: publicKey!,
-                  creatorRole: "producer",
-                  currentOwner: publicKey!,
-                  status: "created",
-                  sourceTokens: [],
-                  createdAt: balance.lastUpdated,
-                  pda: balance.pda,
-                };
-              }
-
-              const traceToken = await (program.account as any).traceToken.fetch(
-                tokenAccounts[0].publicKey
-              );
+              const traceToken = tokenAccounts.length > 0
+                ? await (program.account as any).traceToken.fetch(tokenAccounts[0].publicKey)
+                : null;
               return {
-                mint: balance.tokenMint,
-                amount: balance.balance,
-                metadata: traceToken.metadata || balance.tokenMint.toString(),
-                creator: publicKey!,
-                creatorRole: "producer",
-                currentOwner: publicKey!,
-                status: "created",
-                sourceTokens: [],
-                createdAt: balance.lastUpdated,
-                pda: balance.pda,
+                mint: balance.tokenMint, totalSupply: balance.balance,
+                metadata: traceToken?.metadata || balance.tokenMint.toString(),
+                creator: publicKey!, creatorRole: "producer", processCount: 0,
+                certificateCount: 0, status: "created", sourceTokens: [],
+                createdAt: balance.lastUpdated, pda: balance.pda,
               };
             } catch {
               return {
-                mint: balance.tokenMint,
-                amount: balance.balance,
-                metadata: balance.tokenMint.toString(),
-                creator: publicKey!,
-                creatorRole: "producer",
-                currentOwner: publicKey!,
-                status: "created",
-                sourceTokens: [],
-                createdAt: balance.lastUpdated,
-                pda: balance.pda,
+                mint: balance.tokenMint, totalSupply: balance.balance,
+                metadata: balance.tokenMint.toString(), creator: publicKey!,
+                creatorRole: "producer", processCount: 0, certificateCount: 0,
+                status: "created", sourceTokens: [], createdAt: balance.lastUpdated, pda: balance.pda,
               };
             }
           })
         );
         setTokens(enriched);
-      } finally {
-        setEnriching(false);
-      }
+      } finally { setEnriching(false); }
     };
-
     enrichTokens();
   }, [program, balances, publicKey]);
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="bg-black text-white py-12 px-4 border-b-4 border-black mb-12">
+      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
         <div className="max-w-7xl mx-auto">
-          <div className="text-5xl mb-4">🔄</div>
-          <h1 className="text-4xl font-black mb-2">Manage Transfers</h1>
-          <p className="text-gray-300 font-medium">
-            Initiate and track product token transfers
-          </p>
+          <ArrowLeftRight className="h-7 w-7 mb-4 text-olive-500" />
+          <h1 className="text-xl font-semibold mb-2">Manage Transfers</h1>
+          <p className="text-olive-500">Initiate and track product token transfers</p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 pb-12">
+      <div className="max-w-7xl mx-auto px-4 pb-8">
         <div className="grid gap-8 lg:grid-cols-2">
-          {/* Initiate Transfer */}
-          <div className="bg-white border-4 border-black rounded-lg p-8">
-            <h2 className="text-2xl font-black text-black mb-6">
-              📨 Send Token
+          <div className="bg-white border border-cream-200 rounded-lg p-8">
+            <h2 className="text-base font-semibold text-olive-800 mb-6 flex items-center gap-2">
+              <Send className="h-5 w-5" /> Send Token
             </h2>
             {program && publicKey ? (
-              <TransferForm
-                program={program}
-                from={publicKey}
-                tokens={tokens}
-                onSuccess={() => {
-                  refetchTransfers();
-                }}
-              />
+              <TransferForm program={program} from={publicKey} tokens={tokens} onSuccess={() => { refetchTransfers(); }} />
             ) : (
-              <div className="text-gray-600 font-semibold">Connect wallet to transfer tokens</div>
+              <div className="text-olive-400">Connect wallet to transfer tokens</div>
             )}
           </div>
 
-          {/* Transfers List */}
           <div>
-            <h2 className="text-2xl font-black text-black mb-6">📋 Transfer History</h2>
-            <div className="flex gap-2 mb-6 border-b-4 border-black">
+            <h2 className="text-base font-semibold text-olive-800 mb-6 flex items-center gap-2">
+              <Inbox className="h-5 w-5" /> Transfer History
+            </h2>
+            <div className="flex gap-2 mb-6 border-b border-cream-200">
               <button
                 onClick={() => setActiveTab("sent")}
-                className={`px-6 py-3 text-base font-black transition ${
-                  activeTab === "sent"
-                    ? "border-b-4 border-black text-black"
-                    : "text-gray-600 hover:text-gray-900"
+                className={`px-6 py-3 text-base font-bold transition flex items-center gap-2 ${
+                  activeTab === "sent" ? "border-b-2 border-olive-500 text-olive-800" : "text-olive-400 hover:text-olive-600"
                 }`}
               >
-                📤 Sent ({sentTransfers.length})
+                <Send className="h-4 w-4" /> Sent ({sentTransfers.length})
               </button>
               <button
                 onClick={() => setActiveTab("received")}
-                className={`px-6 py-3 text-base font-black transition ${
-                  activeTab === "received"
-                    ? "border-b-4 border-black text-black"
-                    : "text-gray-600 hover:text-gray-900"
+                className={`px-6 py-3 text-base font-bold transition flex items-center gap-2 ${
+                  activeTab === "received" ? "border-b-2 border-olive-500 text-olive-800" : "text-olive-400 hover:text-olive-600"
                 }`}
               >
-                📥 Received ({receivedTransfers.length})
+                <Inbox className="h-4 w-4" /> Received ({receivedTransfers.length})
               </button>
             </div>
 
             {error && (
-              <div className="bg-red-50 border-4 border-red-200 text-red-800 px-6 py-4 rounded-lg mb-4 font-semibold">
-                ⚠️ {error}
-              </div>
+              <div className="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg mb-4 font-semibold">{error}</div>
             )}
 
             <div className="space-y-4">
               {(activeTab === "sent" ? sentTransfers : receivedTransfers).length === 0 ? (
-                <div className="bg-white border-4 border-black rounded-lg p-12 text-center">
-                  <div className="text-4xl mb-3">📭</div>
-                  <p className="text-gray-600 font-semibold">No {activeTab} transfers</p>
+                <div className="bg-white border border-cream-200 rounded-lg p-8 text-center">
+                  <Mail className="h-7 w-7 text-olive-300 mx-auto mb-3" />
+                  <p className="text-olive-400">No {activeTab} transfers</p>
                 </div>
               ) : (
-                (activeTab === "sent" ? sentTransfers : receivedTransfers).map(
-                  (transfer) => (
-                    <div
-                      key={transfer.pda.toString()}
-                      className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition"
-                    >
-                      <div className="flex justify-between items-start mb-3">
-                        <div>
-                          <p className="font-black text-gray-900 text-sm">
-                            Token: {formatAddress(transfer.tokenMint.toString())}
-                          </p>
-                          <p className="text-lg font-black text-black mt-1">
-                            🔢 {formatAmount(transfer.amount)} units
-                          </p>
-                        </div>
-                        <span className="text-xs text-gray-600 font-semibold bg-gray-100 px-3 py-1 rounded">
-                          {formatDistance(
-                            new Date(transfer.initiatedAt * 1000),
-                            new Date(),
-                            { addSuffix: true }
-                          )}
-                        </span>
+                (activeTab === "sent" ? sentTransfers : receivedTransfers).map((transfer) => (
+                  <div key={transfer.pda.toString()} className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+                    <div className="flex justify-between items-start mb-3">
+                      <div>
+                        <p className="font-semibold text-olive-800 text-sm">Token: {formatAddress(transfer.tokenMint.toString())}</p>
+                        <p className="text-lg font-semibold text-olive-800 mt-1">{formatAmount(transfer.amount)} units</p>
                       </div>
-
-                      <div className="border-t-4 border-black pt-3 space-y-1 text-xs text-gray-600 font-semibold">
-                        <p>👤 From: {formatAddress(transfer.from.toString())}</p>
-                        <p>📍 To: {formatAddress(transfer.to.toString())}</p>
-                      </div>
-
-                      {activeTab === "received" && (
-                        <button
-                          onClick={() =>
-                            handleAcceptTransfer(transfer.tokenMint.toString(), transfer.from.toString())
-                          }
-                          disabled={acceptingTransfer !== null}
-                          className="mt-4 w-full bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-black py-3 rounded-lg transition transform hover:-translate-y-2"
-                        >
-                          {acceptingTransfer === transfer.tokenMint.toString()
-                            ? "⏳ Accepting..."
-                            : "✓ Accept Transfer"}
-                        </button>
-                      )}
+                      <span className="text-xs text-olive-400 font-semibold bg-cream-100 px-3 py-1 rounded-full">
+                        {formatDistance(new Date(transfer.initiatedAt * 1000), new Date(), { addSuffix: true })}
+                      </span>
                     </div>
-                  )
-                )
+                    <div className="border-t border-cream-200 pt-3 space-y-1 text-xs text-olive-400">
+                      <p>From: {formatAddress(transfer.from.toString())}</p>
+                      <p>To: {formatAddress(transfer.to.toString())}</p>
+                    </div>
+                    {activeTab === "received" && (
+                      <button
+                        onClick={() => handleAcceptTransfer(transfer.tokenMint.toString(), transfer.from.toString())}
+                        disabled={acceptingTransfer !== null}
+                        className="mt-4 w-full bg-olive-600 hover:bg-olive-700 disabled:bg-gray-400 text-white font-medium py-3 rounded-lg transition"
+                      >
+                        {acceptingTransfer === transfer.tokenMint.toString() ? (
+                          <><Loader2 className="inline h-4 w-4 animate-spin mr-1" /> Accepting...</>
+                        ) : "Accept Transfer"}
+                      </button>
+                    )}
+                  </div>
+                ))
               )}
             </div>
           </div>

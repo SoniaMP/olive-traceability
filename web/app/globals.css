@@ -1,23 +1,47 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf9f6;
+  --foreground: #1a2e1c;
 }
-
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Olive scale — grass green */
+  --color-olive-50: #f0f7f0;
+  --color-olive-100: #d4ecd6;
+  --color-olive-200: #a8d8ac;
+  --color-olive-300: #72bf78;
+  --color-olive-400: #4ca854;
+  --color-olive-500: #3a8f42;
+  --color-olive-600: #2e7335;
+  --color-olive-700: #245c2a;
+  --color-olive-800: #1b4620;
+  --color-olive-900: #143318;
+
+  /* Gold scale */
+  --color-gold-50: #fdfbf3;
+  --color-gold-100: #f9f2d8;
+  --color-gold-200: #f0e2a8;
+  --color-gold-300: #e4cc6e;
+  --color-gold-400: #d4b23e;
+  --color-gold-500: #b8952e;
+  --color-gold-600: #957624;
+
+  /* Cream scale */
+  --color-cream-50: #faf9f6;
+  --color-cream-100: #f3f1eb;
+  --color-cream-200: #e8e4da;
+  --color-cream-300: #ddd7c9;
+
+  /* Terra (destructive) */
+  --color-terra-400: #c67a5c;
+  --color-terra-500: #b5624a;
+  --color-terra-600: #9a4f3a;
 }
 
 body {

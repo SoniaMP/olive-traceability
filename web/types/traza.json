@@ -1,5 +1,5 @@
 {
-  "address": "27w7DWngggMpAEERYrin3rKKkcyaLFvV5VmvP2nEKFys",
+  "address": "CmEQhrBuMMbcNZb2koJuvQcBdYbsF6oczgzgZmLbvCVt",
   "metadata": {
     "name": "traza",
     "version": "0.1.0",
@@ -575,6 +575,292 @@
       ]
     },
     {
+      "name": "issue_certificate",
+      "discriminator": [
+        61,
+        197,
+        55,
+        28,
+        159,
+        18,
+        132,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "trace_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "TraceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "certificate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  101,
+                  114,
+                  116,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "TraceToken"
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.certificate_count",
+                "account": "TraceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "program_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "role_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  101,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "issuer_wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "issuer_wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "cert_type",
+          "type": "string"
+        },
+        {
+          "name": "issuer_name",
+          "type": "string"
+        },
+        {
+          "name": "document_hash",
+          "type": "string"
+        },
+        {
+          "name": "expiry_date",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "record_process",
+      "discriminator": [
+        81,
+        25,
+        59,
+        220,
+        242,
+        175,
+        74,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "trace_token",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "TraceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "process",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  99,
+                  101,
+                  115,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "TraceToken"
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.process_count",
+                "account": "TraceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "role_registry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  101,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "operator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "process_type",
+          "type": "string"
+        },
+        {
+          "name": "location",
+          "type": "string"
+        },
+        {
+          "name": "input_quantity",
+          "type": "u64"
+        },
+        {
+          "name": "output_quantity",
+          "type": "u64"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "register_role",
       "discriminator": [
         120,
@@ -639,6 +925,49 @@
           }
         }
       ]
+    },
+    {
+      "name": "revoke_certificate",
+      "discriminator": [
+        236,
+        5,
+        130,
+        119,
+        9,
+        164,
+        130,
+        122
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "certificate",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
     },
     {
       "name": "validate_role",
@@ -747,6 +1076,19 @@
   ],
   "accounts": [
     {
+      "name": "Certificate",
+      "discriminator": [
+        202,
+        229,
+        222,
+        220,
+        116,
+        20,
+        74,
+        67
+      ]
+    },
+    {
       "name": "PendingRoleRegistration",
       "discriminator": [
         236,
@@ -770,6 +1112,19 @@
         81,
         142,
         155
+      ]
+    },
+    {
+      "name": "Process",
+      "discriminator": [
+        97,
+        144,
+        176,
+        162,
+        212,
+        229,
+        11,
+        199
       ]
     },
     {
@@ -900,9 +1255,119 @@
       "code": 6014,
       "name": "MetadataTooLong",
       "msg": "Metadata exceeds maximum length"
+    },
+    {
+      "code": 6015,
+      "name": "ProcessTypeTooLong",
+      "msg": "Process type exceeds maximum length"
+    },
+    {
+      "code": 6016,
+      "name": "LocationTooLong",
+      "msg": "Location exceeds maximum length"
+    },
+    {
+      "code": 6017,
+      "name": "ProcessMetadataTooLong",
+      "msg": "Process metadata exceeds maximum length"
+    },
+    {
+      "code": 6018,
+      "name": "CertTypeTooLong",
+      "msg": "Certificate type exceeds maximum length"
+    },
+    {
+      "code": 6019,
+      "name": "IssuerTooLong",
+      "msg": "Issuer name exceeds maximum length"
+    },
+    {
+      "code": 6020,
+      "name": "DocumentHashTooLong",
+      "msg": "Document hash exceeds maximum length"
+    },
+    {
+      "code": 6021,
+      "name": "UnauthorizedCertificateIssuer",
+      "msg": "Unauthorized certificate issuer"
+    },
+    {
+      "code": 6022,
+      "name": "CertificateAlreadyRevoked",
+      "msg": "Certificate is already revoked"
+    },
+    {
+      "code": 6023,
+      "name": "InvalidExpiryDate",
+      "msg": "Expiry date must be in the future"
     }
   ],
   "types": [
+    {
+      "name": "Certificate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "cert_type",
+            "type": "string"
+          },
+          {
+            "name": "issuer",
+            "type": "string"
+          },
+          {
+            "name": "issuer_wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "document_hash",
+            "type": "string"
+          },
+          {
+            "name": "issued_date",
+            "type": "i64"
+          },
+          {
+            "name": "expiry_date",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "CertificateStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CertificateStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Valid"
+          },
+          {
+            "name": "Expired"
+          },
+          {
+            "name": "Revoked"
+          }
+        ]
+      }
+    },
     {
       "name": "PendingRoleRegistration",
       "type": {
@@ -959,6 +1424,50 @@
           {
             "name": "initiated_at",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Process",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "process_type",
+            "type": "string"
+          },
+          {
+            "name": "operator",
+            "type": "pubkey"
+          },
+          {
+            "name": "location",
+            "type": "string"
+          },
+          {
+            "name": "input_quantity",
+            "type": "u64"
+          },
+          {
+            "name": "output_quantity",
+            "type": "u64"
+          },
+          {
+            "name": "metadata",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -1126,6 +1635,14 @@
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "process_count",
+            "type": "u16"
+          },
+          {
+            "name": "certificate_count",
+            "type": "u16"
           }
         ]
       }

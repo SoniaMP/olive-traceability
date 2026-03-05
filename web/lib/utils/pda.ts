@@ -64,3 +64,27 @@ export function getTokenBalancePDA(tokenMint: PublicKey, owner: PublicKey): [Pub
     PROGRAM_ID
   );
 }
+
+/**
+ * Get the Process PDA for a token and process index
+ */
+export function getProcessPDA(tokenMint: PublicKey, processIndex: number): [PublicKey, number] {
+  const indexBuf = Buffer.alloc(2);
+  indexBuf.writeUInt16LE(processIndex);
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from("process"), tokenMint.toBuffer(), indexBuf],
+    PROGRAM_ID
+  );
+}
+
+/**
+ * Get the Certificate PDA for a token and certificate index
+ */
+export function getCertificatePDA(tokenMint: PublicKey, certIndex: number): [PublicKey, number] {
+  const indexBuf = Buffer.alloc(2);
+  indexBuf.writeUInt16LE(certIndex);
+  return PublicKey.findProgramAddressSync(
+    [Buffer.from("certificate"), tokenMint.toBuffer(), indexBuf],
+    PROGRAM_ID
+  );
+}

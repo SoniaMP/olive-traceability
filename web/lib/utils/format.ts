@@ -1,5 +1,12 @@
 import { formatDistance } from "date-fns";
 
+const ROLE_LABELS: Record<string, string> = {
+  producer: "Agricultor",
+  factory: "Envasadora",
+  retailer: "Distribuidor",
+  consumer: "Cliente",
+};
+
 /**
  * Format a Solana address for display (truncate to aaaa...bbbb format)
  */
@@ -19,20 +26,18 @@ export function formatDate(timestamp: number): string {
 }
 
 /**
- * Format a role name for display
+ * Format a role name for display in Spanish (olive domain)
  */
 export function formatRole(role: any): string {
   if (!role) return "";
 
-  // Handle enum objects like { producer: {} }
   if (typeof role === "object") {
     const roleKey = Object.keys(role)[0];
-    return roleKey.charAt(0).toUpperCase() + roleKey.slice(1);
+    return ROLE_LABELS[roleKey] || roleKey;
   }
 
-  // Handle strings
   if (typeof role === "string") {
-    return role.charAt(0).toUpperCase() + role.slice(1);
+    return ROLE_LABELS[role] || role;
   }
 
   return "";

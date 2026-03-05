@@ -5,7 +5,7 @@
  * IDL can be found at `target/idl/traza.json`.
  */
 export type Traza = {
-  "address": "27w7DWngggMpAEERYrin3rKKkcyaLFvV5VmvP2nEKFys",
+  "address": "CmEQhrBuMMbcNZb2koJuvQcBdYbsF6oczgzgZmLbvCVt",
   "metadata": {
     "name": "traza",
     "version": "0.1.0",
@@ -85,6 +85,86 @@ export type Traza = {
                 "kind": "account",
                 "path": "trace_token.mint",
                 "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "pending_transfer.from",
+                "account": "pendingTransfer"
+              },
+              {
+                "kind": "account",
+                "path": "to"
+              }
+            ]
+          }
+        },
+        {
+          "name": "fromBalance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  98,
+                  97,
+                  108,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "pending_transfer.from",
+                "account": "pendingTransfer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "toBalance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  98,
+                  97,
+                  108,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "to"
               }
             ]
           }
@@ -122,6 +202,10 @@ export type Traza = {
           "name": "to",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
         }
       ],
       "args": []
@@ -163,6 +247,40 @@ export type Traza = {
               {
                 "kind": "account",
                 "path": "mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "creatorBalance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  98,
+                  97,
+                  108,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "mint"
+              },
+              {
+                "kind": "account",
+                "path": "creator"
               }
             ]
           }
@@ -308,6 +426,41 @@ export type Traza = {
           }
         },
         {
+          "name": "fromBalance",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  111,
+                  107,
+                  101,
+                  110,
+                  95,
+                  98,
+                  97,
+                  108,
+                  97,
+                  110,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "from"
+              }
+            ]
+          }
+        },
+        {
           "name": "pendingTransfer",
           "writable": true,
           "pda": {
@@ -337,6 +490,14 @@ export type Traza = {
                 "kind": "account",
                 "path": "trace_token.mint",
                 "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "from"
+              },
+              {
+                "kind": "account",
+                "path": "to"
               }
             ]
           }
@@ -420,6 +581,292 @@ export type Traza = {
       ]
     },
     {
+      "name": "issueCertificate",
+      "discriminator": [
+        61,
+        197,
+        55,
+        28,
+        159,
+        18,
+        132,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "traceToken",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "certificate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  101,
+                  114,
+                  116,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.certificate_count",
+                "account": "traceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "programConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "roleRegistry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  101,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "issuerWallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "issuerWallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "certType",
+          "type": "string"
+        },
+        {
+          "name": "issuerName",
+          "type": "string"
+        },
+        {
+          "name": "documentHash",
+          "type": "string"
+        },
+        {
+          "name": "expiryDate",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "recordProcess",
+      "discriminator": [
+        81,
+        25,
+        59,
+        220,
+        242,
+        175,
+        74,
+        183
+      ],
+      "accounts": [
+        {
+          "name": "traceToken",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  114,
+                  97,
+                  99,
+                  101,
+                  95,
+                  116,
+                  111,
+                  107,
+                  101,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "process",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  99,
+                  101,
+                  115,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.mint",
+                "account": "traceToken"
+              },
+              {
+                "kind": "account",
+                "path": "trace_token.process_count",
+                "account": "traceToken"
+              }
+            ]
+          }
+        },
+        {
+          "name": "roleRegistry",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  111,
+                  108,
+                  101,
+                  95,
+                  114,
+                  101,
+                  103,
+                  105,
+                  115,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "operator"
+              }
+            ]
+          }
+        },
+        {
+          "name": "operator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "systemProgram",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "processType",
+          "type": "string"
+        },
+        {
+          "name": "location",
+          "type": "string"
+        },
+        {
+          "name": "inputQuantity",
+          "type": "u64"
+        },
+        {
+          "name": "outputQuantity",
+          "type": "u64"
+        },
+        {
+          "name": "metadata",
+          "type": "string"
+        }
+      ]
+    },
+    {
       "name": "registerRole",
       "discriminator": [
         120,
@@ -484,6 +931,49 @@ export type Traza = {
           }
         }
       ]
+    },
+    {
+      "name": "revokeCertificate",
+      "discriminator": [
+        236,
+        5,
+        130,
+        119,
+        9,
+        164,
+        130,
+        122
+      ],
+      "accounts": [
+        {
+          "name": "programConfig",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "certificate",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
     },
     {
       "name": "validateRole",
@@ -592,6 +1082,19 @@ export type Traza = {
   ],
   "accounts": [
     {
+      "name": "certificate",
+      "discriminator": [
+        202,
+        229,
+        222,
+        220,
+        116,
+        20,
+        74,
+        67
+      ]
+    },
+    {
       "name": "pendingRoleRegistration",
       "discriminator": [
         236,
@@ -618,6 +1121,19 @@ export type Traza = {
       ]
     },
     {
+      "name": "process",
+      "discriminator": [
+        97,
+        144,
+        176,
+        162,
+        212,
+        229,
+        11,
+        199
+      ]
+    },
+    {
       "name": "programConfig",
       "discriminator": [
         196,
@@ -641,6 +1157,19 @@ export type Traza = {
         92,
         0,
         232
+      ]
+    },
+    {
+      "name": "tokenBalance",
+      "discriminator": [
+        93,
+        240,
+        34,
+        89,
+        188,
+        248,
+        120,
+        201
       ]
     },
     {
@@ -720,16 +1249,131 @@ export type Traza = {
     },
     {
       "code": 6012,
-      "name": "partialTransferNotSupported",
-      "msg": "Only full amount transfer supported in v1"
+      "name": "insufficientBalance",
+      "msg": "Insufficient balance for transfer"
     },
     {
       "code": 6013,
+      "name": "transferToSelf",
+      "msg": "Cannot transfer to the same account"
+    },
+    {
+      "code": 6014,
       "name": "metadataTooLong",
       "msg": "Metadata exceeds maximum length"
+    },
+    {
+      "code": 6015,
+      "name": "processTypeTooLong",
+      "msg": "Process type exceeds maximum length"
+    },
+    {
+      "code": 6016,
+      "name": "locationTooLong",
+      "msg": "Location exceeds maximum length"
+    },
+    {
+      "code": 6017,
+      "name": "processMetadataTooLong",
+      "msg": "Process metadata exceeds maximum length"
+    },
+    {
+      "code": 6018,
+      "name": "certTypeTooLong",
+      "msg": "Certificate type exceeds maximum length"
+    },
+    {
+      "code": 6019,
+      "name": "issuerTooLong",
+      "msg": "Issuer name exceeds maximum length"
+    },
+    {
+      "code": 6020,
+      "name": "documentHashTooLong",
+      "msg": "Document hash exceeds maximum length"
+    },
+    {
+      "code": 6021,
+      "name": "unauthorizedCertificateIssuer",
+      "msg": "Unauthorized certificate issuer"
+    },
+    {
+      "code": 6022,
+      "name": "certificateAlreadyRevoked",
+      "msg": "Certificate is already revoked"
+    },
+    {
+      "code": 6023,
+      "name": "invalidExpiryDate",
+      "msg": "Expiry date must be in the future"
     }
   ],
   "types": [
+    {
+      "name": "certificate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "certType",
+            "type": "string"
+          },
+          {
+            "name": "issuer",
+            "type": "string"
+          },
+          {
+            "name": "issuerWallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "documentHash",
+            "type": "string"
+          },
+          {
+            "name": "issuedDate",
+            "type": "i64"
+          },
+          {
+            "name": "expiryDate",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "certificateStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "certificateStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "valid"
+          },
+          {
+            "name": "expired"
+          },
+          {
+            "name": "revoked"
+          }
+        ]
+      }
+    },
     {
       "name": "pendingRoleRegistration",
       "type": {
@@ -786,6 +1430,50 @@ export type Traza = {
           {
             "name": "initiatedAt",
             "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "process",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "processType",
+            "type": "string"
+          },
+          {
+            "name": "operator",
+            "type": "pubkey"
+          },
+          {
+            "name": "location",
+            "type": "string"
+          },
+          {
+            "name": "inputQuantity",
+            "type": "u64"
+          },
+          {
+            "name": "outputQuantity",
+            "type": "u64"
+          },
+          {
+            "name": "metadata",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
@@ -859,6 +1547,34 @@ export type Traza = {
       }
     },
     {
+      "name": "tokenBalance",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tokenMint",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "balance",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "lastUpdated",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "tokenStatus",
       "type": {
         "kind": "enum",
@@ -897,11 +1613,7 @@ export type Traza = {
             }
           },
           {
-            "name": "currentOwner",
-            "type": "pubkey"
-          },
-          {
-            "name": "amount",
+            "name": "totalSupply",
             "type": "u64"
           },
           {
@@ -929,6 +1641,14 @@ export type Traza = {
           {
             "name": "bump",
             "type": "u8"
+          },
+          {
+            "name": "processCount",
+            "type": "u16"
+          },
+          {
+            "name": "certificateCount",
+            "type": "u16"
           }
         ]
       }

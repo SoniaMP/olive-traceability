@@ -10,77 +10,68 @@ interface TokenCardProps {
 }
 
 export function TokenCard({ token, onTransfer }: TokenCardProps) {
-  const normalizeStatus = (status: any): string => {
-    if (typeof status === "object" && status) {
-      return Object.keys(status)[0];
-    }
-    return status || "";
-  };
-
-  const getStatusColor = (status: any) => {
-    const statusStr = normalizeStatus(status);
-    switch (statusStr) {
+  const getStatusColor = (status: string) => {
+    switch (status) {
       case "created":
-        return "bg-green-100 text-green-800";
+        return "bg-olive-100 text-olive-800";
       case "inTransfer":
-        return "bg-yellow-100 text-yellow-800";
+        return "bg-gold-100 text-gold-600";
       case "accepted":
-        return "bg-gray-200 text-gray-800";
+        return "bg-cream-200 text-olive-700";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-cream-100 text-olive-700";
     }
   };
 
-  const getStatusLabel = (status: any) => {
-    const statusStr = normalizeStatus(status);
-    return statusStr ? statusStr.charAt(0).toUpperCase() + statusStr.slice(1) : "Unknown";
-  };
+  const statusLabel = token.status
+    ? token.status.charAt(0).toUpperCase() + token.status.slice(1)
+    : "Unknown";
 
   return (
-    <div className="bg-white border-4 border-black rounded-lg p-6">
-      <div className="flex justify-between items-start mb-4">
+    <div className="bg-white border border-cream-200 rounded-lg p-5">
+      <div className="flex justify-between items-start mb-3">
         <div>
-          <h3 className="text-lg font-semibold text-gray-900">{token.metadata}</h3>
-          <p className="text-sm text-gray-500">
+          <h3 className="text-base font-semibold text-olive-800">{token.metadata}</h3>
+          <p className="text-xs text-olive-400">
             Mint: {formatAddress(token.mint.toString())}
           </p>
         </div>
-        <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(token.status)}`}>
-          {getStatusLabel(token.status)}
+        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${getStatusColor(token.status)}`}>
+          {statusLabel}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <p className="text-xs text-gray-500">Creator</p>
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-xs text-olive-400">Creador</p>
+          <p className="text-sm text-olive-700">
             {formatAddress(token.creator.toString())}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Creator Role</p>
-          <p className="text-sm font-medium text-gray-900">
+          <p className="text-xs text-olive-400">Rol</p>
+          <p className="text-sm text-olive-700">
             {formatRole(token.creatorRole)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Current Owner</p>
-          <p className="text-sm font-medium text-gray-900">
-            {formatAddress(token.currentOwner.toString())}
+          <p className="text-xs text-olive-400">Cantidad Total</p>
+          <p className="text-sm text-olive-700">
+            {formatAmount(token.totalSupply.toString())}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Amount</p>
-          <p className="text-sm font-medium text-gray-900">
-            {formatAmount(token.amount)}
+          <p className="text-xs text-olive-400">Procesos / Certs</p>
+          <p className="text-sm text-olive-700">
+            {token.processCount} / {token.certificateCount}
           </p>
         </div>
       </div>
 
       {token.sourceTokens.length > 0 && (
-        <div className="mb-4 p-3 bg-gray-50 rounded">
-          <p className="text-xs text-gray-500 mb-1">Source Tokens ({token.sourceTokens.length})</p>
-          <div className="text-xs text-black">
+        <div className="mb-3 p-2.5 bg-cream-50 rounded-md">
+          <p className="text-xs text-olive-400 mb-1">Tokens Fuente ({token.sourceTokens.length})</p>
+          <div className="text-xs text-olive-600">
             {token.sourceTokens.map((src) => (
               <div key={src.toString()}>{formatAddress(src.toString())}</div>
             ))}
@@ -88,17 +79,16 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
         </div>
       )}
 
-      <div className="text-xs text-gray-500">
-        Created {formatDistance(new Date(token.createdAt * 1000), new Date(), { addSuffix: true })}
+      <div className="text-xs text-olive-400">
+        Creado {formatDistance(new Date(token.createdAt * 1000), new Date(), { addSuffix: true })}
       </div>
 
       {onTransfer && (
         <button
           onClick={() => onTransfer(token)}
-          disabled={normalizeStatus(token.status) !== "created"}
-          className="mt-4 w-full bg-black hover:bg-gray-800 disabled:bg-gray-400 text-white font-semibold py-2 rounded-lg transition"
+          className="mt-3 w-full bg-olive-600 hover:bg-olive-700 text-white font-medium py-2 rounded-lg transition text-sm"
         >
-          Transfer
+          Transferir
         </button>
       )}
     </div>

@@ -4,7 +4,6 @@ import dynamic from "next/dynamic";
 import { useRole } from "@/lib/hooks/useRole";
 import { formatRole } from "@/lib/utils/format";
 
-// Dynamically import WalletMultiButton to prevent hydration issues
 const WalletMultiButton = dynamic(
   () => import("@solana/wallet-adapter-react-ui").then((mod) => mod.WalletMultiButton),
   { ssr: false }
@@ -13,8 +12,7 @@ const WalletMultiButton = dynamic(
 export function Header() {
   const { role, hasPendingRequest } = useRole();
 
-  const getRoleColor = (r: any) => {
-    // Normalizar rol a string
+  const getRoleColor = (r: unknown) => {
     let roleStr = r;
     if (typeof r === "object" && r) {
       roleStr = Object.keys(r)[0];
@@ -22,30 +20,30 @@ export function Header() {
 
     switch (roleStr) {
       case "producer":
-        return "bg-green-100 text-green-800";
+        return "bg-olive-100 text-olive-800";
       case "factory":
-        return "bg-gray-200 text-gray-800";
+        return "bg-cream-200 text-olive-800";
       case "retailer":
-        return "bg-purple-100 text-purple-800";
+        return "bg-gold-100 text-gold-600";
       case "consumer":
-        return "bg-orange-100 text-orange-800";
+        return "bg-olive-50 text-olive-700";
       default:
-        return "bg-gray-100 text-gray-800";
+        return "bg-cream-100 text-olive-700";
     }
   };
 
   return (
-    <header className="bg-white shadow">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-        <div className="flex items-center gap-4">
-          <h1 className="text-2xl font-bold text-gray-900">Solana Trazabilidad</h1>
+    <header className="bg-white/90 border-b border-cream-200">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
+        <div className="flex items-center gap-3">
+          <h1 className="text-xl font-semibold text-olive-800">Solana Trazabilidad</h1>
           {role && (
             <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getRoleColor(role)}`}>
               {formatRole(role)}
             </span>
           )}
           {hasPendingRequest && (
-            <span className="px-3 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800">
+            <span className="px-3 py-1 rounded-full text-sm font-semibold bg-gold-100 text-gold-600">
               Pending Approval
             </span>
           )}

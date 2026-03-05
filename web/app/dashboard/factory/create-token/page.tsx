@@ -8,6 +8,7 @@ import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokensByRole } from "@/lib/hooks/useTokensByRole";
 import { createToken } from "@/lib/solana/instructions";
 import { formatAddress } from "@/lib/utils/format";
+import { Settings, FileText, Hash, Leaf, Loader2, Check } from "lucide-react";
 
 export default function CreateTokenFactoryPage() {
   const router = useRouter();
@@ -22,18 +23,13 @@ export default function CreateTokenFactoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   const availableSourceTokens = useMemo(
-    () =>
-      producerTokens.filter(
-        (t) => t.creatorRole === "producer" && t.status !== "inTransfer"
-      ),
+    () => producerTokens.filter((t) => t.creatorRole === "producer" && t.status !== "inTransfer"),
     [producerTokens]
   );
 
   const handleSourceToggle = (tokenMint: string) => {
     setSelectedSources((prev) =>
-      prev.includes(tokenMint)
-        ? prev.filter((m) => m !== tokenMint)
-        : [...prev, tokenMint]
+      prev.includes(tokenMint) ? prev.filter((m) => m !== tokenMint) : [...prev, tokenMint]
     );
   };
 
@@ -45,37 +41,15 @@ export default function CreateTokenFactoryPage() {
     setError(null);
 
     try {
-      if (selectedSources.length === 0) {
-        throw new Error("Factory must provide at least one source token");
-      }
-
-      if (selectedSources.length > 10) {
-        throw new Error("Maximum 10 source tokens allowed");
-      }
-
+      if (selectedSources.length > 10) throw new Error("Maximum 10 source tokens allowed");
       const mint = Keypair.generate();
       const amountBig = BigInt(amount);
+      if (amountBig <= BigInt(0)) throw new Error("Amount must be greater than zero");
+      if (metadata.length > 256) throw new Error("Metadata exceeds maximum length of 256 characters");
 
-      if (amountBig <= BigInt(0)) {
-        throw new Error("Amount must be greater than zero");
-      }
-
-      if (metadata.length > 256) {
-        throw new Error("Metadata exceeds maximum length of 256 characters");
-      }
-
-      // Convert selected source strings to PublicKey objects
       const { PublicKey } = require("@solana/web3.js");
       const sourceTokenMints = selectedSources.map((s) => new PublicKey(s));
-
-      await createToken(
-        program,
-        publicKey,
-        mint,
-        amountBig,
-        metadata,
-        sourceTokenMints
-      );
+      await createToken(program, publicKey, mint, amountBig, metadata, sourceTokenMints);
       router.push("/dashboard/factory/my-tokens");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create token");
@@ -86,113 +60,81 @@ export default function CreateTokenFactoryPage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="bg-black text-white py-12 px-4 border-b-4 border-black mb-12">
+      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
         <div className="max-w-7xl mx-auto">
-          <div className="text-5xl mb-4">⚙️</div>
-          <h1 className="text-4xl font-black mb-2">Create New Product</h1>
-          <p className="text-gray-300 font-medium">
-            Combine producer tokens to create a new processed product
-          </p>
+          <Settings className="h-7 w-7 mb-4 text-olive-500" />
+          <h1 className="text-xl font-semibold mb-2">Create New Product</h1>
+          <p className="text-olive-500">Combine producer tokens to create a new processed product</p>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 pb-12">
-        <form onSubmit={handleSubmit} className="bg-white border-4 border-black rounded-lg p-8 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 pb-8">
+        <form onSubmit={handleSubmit} className="bg-white border border-cream-200 rounded-lg p-5 space-y-6">
           <div>
-            <label htmlFor="metadata" className="block text-sm font-black text-black mb-3">
-              📝 Product Metadata
+            <label htmlFor="metadata" className="block text-sm font-semibold text-olive-800 mb-3">
+              <FileText className="inline h-4 w-4 mr-1" /> Product Metadata
             </label>
             <input
-              id="metadata"
-              type="text"
-              value={metadata}
-              onChange={(e) => setMetadata(e.target.value)}
-              placeholder="e.g., Processed Coffee Beans"
-              maxLength={256}
-              className="w-full px-4 py-3 text-black bg-gray-50 border-4 border-black rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:bg-white"
+              id="metadata" type="text" value={metadata} onChange={(e) => setMetadata(e.target.value)}
+              placeholder="e.g., Processed Coffee Beans" maxLength={256}
+              className="w-full px-4 py-3 text-olive-800 bg-cream-50 border border-cream-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
               required
             />
-            <p className="text-xs text-gray-600 font-semibold mt-2">
-              {metadata.length}/256 characters
-            </p>
+            <p className="text-xs text-olive-400 mt-2">{metadata.length}/256 characters</p>
           </div>
 
           <div>
-            <label htmlFor="amount" className="block text-sm font-black text-black mb-3">
-              🔢 Amount
+            <label htmlFor="amount" className="block text-sm font-semibold text-olive-800 mb-3">
+              <Hash className="inline h-4 w-4 mr-1" /> Amount
             </label>
             <input
-              id="amount"
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="e.g., 500"
-              min="1"
-              className="w-full px-4 py-3 text-black bg-gray-50 border-4 border-black rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:bg-white"
+              id="amount" type="number" value={amount} onChange={(e) => setAmount(e.target.value)}
+              placeholder="e.g., 500" min="1"
+              className="w-full px-4 py-3 text-olive-800 bg-cream-50 border border-cream-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-black text-black mb-3">
-              🌱 Source Tokens
+            <label className="block text-sm font-semibold text-olive-800 mb-3">
+              <Leaf className="inline h-4 w-4 mr-1" /> Source Tokens
               <span className="text-red-600"> *</span>
-              <span className="font-normal text-xs text-gray-600"> (minimum 1, maximum 10)</span>
+              <span className="font-normal text-xs text-olive-500"> (minimum 1, maximum 10)</span>
             </label>
-            <div className="space-y-2 max-h-48 overflow-y-auto bg-gray-50 border-4 border-black rounded-lg p-4">
+            <div className="space-y-2 max-h-48 overflow-y-auto bg-cream-50 border border-cream-200 rounded-lg p-4">
               {availableSourceTokens.length === 0 ? (
-                <p className="text-sm text-gray-600 font-semibold p-4 text-center">
-                  No available source tokens from producers
-                </p>
+                <p className="text-sm text-olive-400 p-4 text-center">No available source tokens from producers</p>
               ) : (
                 availableSourceTokens.map((token) => (
-                  <label key={token.mint.toString()} className="flex items-center hover:bg-gray-100 p-2 rounded cursor-pointer">
+                  <label key={token.mint.toString()} className="flex items-center hover:bg-olive-50 p-2 rounded cursor-pointer">
                     <input
-                      type="checkbox"
-                      checked={selectedSources.includes(token.mint.toString())}
-                      onChange={() =>
-                        handleSourceToggle(token.mint.toString())
-                      }
-                      className="rounded border-2 border-black w-4 h-4 accent-black"
+                      type="checkbox" checked={selectedSources.includes(token.mint.toString())}
+                      onChange={() => handleSourceToggle(token.mint.toString())}
+                      className="rounded border-2 border-olive-400 w-4 h-4 accent-olive-700"
                     />
-                    <span className="ml-3 text-sm text-black font-medium">
+                    <span className="ml-3 text-sm text-olive-800 font-medium">
                       {token.metadata} ({formatAddress(token.mint.toString())})
                     </span>
                   </label>
                 ))
               )}
             </div>
-            <p className="text-xs text-gray-600 font-semibold mt-2">
-              Selected: {selectedSources.length}/10
-            </p>
+            <p className="text-xs text-olive-400 mt-2">Selected: {selectedSources.length}/10</p>
           </div>
 
           {error && (
-            <div className="bg-red-50 border-4 border-red-200 text-red-800 px-6 py-4 rounded-lg font-semibold">
-              ⚠️ {error}
-            </div>
+            <div className="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg font-semibold">{error}</div>
           )}
 
           <div className="flex gap-4 pt-4">
             <button
-              type="submit"
-              disabled={
-                isSubmitting ||
-                !metadata ||
-                !amount ||
-                selectedSources.length === 0
-              }
-              className="flex-1 bg-black hover:bg-gray-800 disabled:bg-gray-400 text-white font-black py-3 rounded-lg transition transform hover:-translate-y-2"
+              type="submit" disabled={isSubmitting || !metadata || !amount || selectedSources.length === 0}
+              className="flex-1 bg-olive-600 hover:bg-olive-700 disabled:bg-gray-400 text-white font-medium py-3 rounded-lg transition flex items-center justify-center gap-2"
             >
-              {isSubmitting ? "⏳ Creating..." : "✓ Create Product"}
+              {isSubmitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating...</> : <><Check className="h-4 w-4" /> Create Product</>}
             </button>
-            <button
-              type="button"
-              onClick={() => router.back()}
-              className="px-6 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 rounded-lg transition"
-            >
-              ← Cancel
+            <button type="button" onClick={() => router.back()} className="px-6 bg-cream-200 hover:bg-cream-300 text-olive-800 font-semibold py-3 rounded-lg transition">
+              &larr; Cancel
             </button>
           </div>
       </form>

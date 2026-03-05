@@ -4,6 +4,8 @@ pub mod pending_role;
 pub mod trace_token;
 pub mod pending_transfer;
 pub mod token_balance;
+pub mod process;
+pub mod certificate;
 
 pub use program_config::*;
 pub use role_registry::*;
@@ -11,3 +13,5 @@ pub use pending_role::*;
 pub use trace_token::*;
 pub use pending_transfer::*;
 pub use token_balance::*;
+pub use process::*;
+pub use certificate::*;

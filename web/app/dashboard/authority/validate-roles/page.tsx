@@ -8,6 +8,11 @@ import { usePendingRoles } from "@/lib/hooks/usePendingRoles";
 import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
 import { validateRole } from "@/lib/solana/instructions";
 import { formatAddress, formatRole } from "@/lib/utils/format";
+import {
+  Loader2, CheckCircle, Sprout, Factory, Store, Users, User,
+  ClipboardList, RefreshCw, Sparkles,
+} from "lucide-react";
+import { LucideIcon } from "lucide-react";
 
 export default function ValidateRolesPage() {
   const { publicKey } = useWallet();
@@ -21,19 +26,14 @@ export default function ValidateRolesPage() {
 
   const handleValidate = async (walletFullStr: string) => {
     if (!publicKey || !program) return;
-
     setValidatingWallet(walletFullStr);
     setValidationError(null);
-
     try {
-      const targetWallet = new PublicKey(walletFullStr);
-      await validateRole(program, publicKey, targetWallet);
+      await validateRole(program, publicKey, new PublicKey(walletFullStr));
       await refetchPending();
       await refetchValidated();
     } catch (err) {
-      setValidationError(
-        err instanceof Error ? err.message : "Failed to validate role"
-      );
+      setValidationError(err instanceof Error ? err.message : "Failed to validate role");
     } finally {
       setValidatingWallet(null);
     }
@@ -47,22 +47,19 @@ export default function ValidateRolesPage() {
   const loading = pendingLoading || validatedLoading;
   const error = pendingError || validatedError;
 
-  const getRoleEmoji = (role: string) => {
-    const emojiMap: { [key: string]: string } = {
-      producer: "🌱",
-      factory: "🏭",
-      retailer: "🏪",
-      consumer: "👥",
+  const getRoleIcon = (role: string): LucideIcon => {
+    const iconMap: Record<string, LucideIcon> = {
+      producer: Sprout, factory: Factory, retailer: Store, consumer: Users,
     };
-    return emojiMap[role] || "👤";
+    return iconMap[role] || User;
   };
 
   if (loading && pendingRoles.length === 0 && validatedRoles.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-6xl mb-4">⏳</div>
-          <p className="text-lg text-gray-600">Loading roles...</p>
+          <Loader2 className="h-8 w-8 text-olive-600 animate-spin mx-auto mb-4" />
+          <p className="text-lg text-olive-500">Loading roles...</p>
         </div>
       </div>
     );
@@ -70,158 +67,132 @@ export default function ValidateRolesPage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="bg-black text-white py-16 px-4 border-b-4 border-black mb-12">
+      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-6xl mb-4">✓</div>
-              <h1 className="text-5xl font-black mb-4">Validate Roles</h1>
-              <p className="text-xl text-gray-300">
-                Review and approve user role requests to grant network access
-              </p>
+              <CheckCircle className="h-8 w-8 mb-4 text-olive-500" />
+              <h1 className="text-2xl font-semibold mb-4">Validate Roles</h1>
+              <p className="text-xl text-olive-500">Review and approve user role requests to grant network access</p>
             </div>
             <button
               onClick={handleRefresh}
               disabled={loading}
-              className="bg-white text-black font-black py-3 px-6 rounded-lg hover:shadow-2xl transition transform hover:-translate-y-2 disabled:opacity-50"
+              className="bg-white text-olive-800 font-medium py-3 px-6 rounded-lg hover:border-olive-300 transition disabled:opacity-50 flex items-center gap-2"
             >
-              {loading ? "Loading..." : "🔄 Refresh"}
+              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              {loading ? "Loading..." : "Refresh"}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 pb-12">
-        {error && (
-          <div className="bg-red-50 border-4 border-red-200 text-red-800 px-6 py-4 rounded-lg mb-8 font-semibold">
-            Error: {error}
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto px-4 pb-8">
+        {error && <div className="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg mb-8 font-semibold">Error: {error}</div>}
+        {validationError && <div className="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg mb-8 font-semibold">Validation Error: {validationError}</div>}
 
-        {validationError && (
-          <div className="bg-red-50 border-4 border-red-200 text-red-800 px-6 py-4 rounded-lg mb-8 font-semibold">
-            Validation Error: {validationError}
-          </div>
-        )}
-
-        {/* Tab Navigation */}
-        <div className="mb-8 border-b-4 border-black">
+        <div className="mb-8 border-b border-cream-200">
           <div className="flex gap-8">
-            <button
-              onClick={() => setTab("pending")}
-              className={`px-6 py-4 font-black text-lg transition ${
-                tab === "pending"
-                  ? "border-b-4 border-black text-black"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              📋 Pending Requests ({pendingRoles.length})
+            <button onClick={() => setTab("pending")}
+              className={`px-6 py-4 font-bold text-lg transition flex items-center gap-2 ${tab === "pending" ? "border-b-2 border-olive-500 text-olive-800" : "text-olive-400 hover:text-olive-600"}`}>
+              <ClipboardList className="h-5 w-5" /> Pending Requests ({pendingRoles.length})
             </button>
-            <button
-              onClick={() => setTab("validated")}
-              className={`px-6 py-4 font-black text-lg transition ${
-                tab === "validated"
-                  ? "border-b-4 border-black text-black"
-                  : "text-gray-600 hover:text-gray-900"
-              }`}
-            >
-              ✅ Validated Roles ({validatedRoles.length})
+            <button onClick={() => setTab("validated")}
+              className={`px-6 py-4 font-bold text-lg transition flex items-center gap-2 ${tab === "validated" ? "border-b-2 border-olive-500 text-olive-800" : "text-olive-400 hover:text-olive-600"}`}>
+              <CheckCircle className="h-5 w-5" /> Validated Roles ({validatedRoles.length})
             </button>
           </div>
         </div>
 
-        {/* Pending Roles Tab */}
       {tab === "pending" && (
         <div>
           {pendingRoles.length === 0 ? (
-            <div className="bg-white border-4 border-black rounded-lg p-12 text-center">
-              <div className="text-6xl mb-4">✨</div>
-              <h3 className="text-2xl font-black text-black mb-2">All Caught Up!</h3>
-              <p className="text-gray-600 font-medium">
-                There are no pending role requests at the moment. All users have been validated.
-              </p>
+            <div className="bg-white border border-cream-200 rounded-lg p-8 text-center">
+              <Sparkles className="h-8 w-8 text-gold-400 mx-auto mb-4" />
+              <h3 className="text-base font-semibold text-olive-800 mb-2">All Caught Up!</h3>
+              <p className="text-olive-500 font-medium">There are no pending role requests at the moment.</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {pendingRoles.map((request) => (
-                <div
-                  key={request.pda}
-                  className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition"
-                >
-                  <div className="flex justify-between items-start mb-4">
-                    <div className="flex items-start gap-4">
-                      <div className="text-4xl">{getRoleEmoji(request.requestedRole)}</div>
-                      <div>
-                        <div className="text-sm font-semibold text-gray-600 mb-1">Wallet Address</div>
-                        <div className="font-black text-gray-900 text-lg">{request.wallet}</div>
-                        <div className="text-xs text-gray-500 mt-2">{request.walletFull}</div>
+              {pendingRoles.map((request) => {
+                const RoleIcon = getRoleIcon(request.requestedRole);
+                return (
+                  <div key={request.pda} className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+                    <div className="flex justify-between items-start mb-4">
+                      <div className="flex items-start gap-4">
+                        <RoleIcon className="h-8 w-8 text-olive-600 mt-1" />
+                        <div>
+                          <div className="text-sm font-semibold text-olive-500 mb-1">Wallet Address</div>
+                          <div className="font-semibold text-olive-800 text-lg">{request.wallet}</div>
+                          <div className="text-xs text-olive-400 mt-2">{request.walletFull}</div>
+                        </div>
                       </div>
+                      <button
+                        onClick={() => handleValidate(request.walletFull)}
+                        disabled={validatingWallet !== null}
+                        className="bg-olive-600 hover:bg-olive-700 disabled:bg-gray-400 text-white font-medium py-3 px-6 rounded-lg transition flex items-center gap-2"
+                      >
+                        {validatingWallet === request.walletFull ? (
+                          <><Loader2 className="h-4 w-4 animate-spin" /> Validating...</>
+                        ) : (
+                          <><CheckCircle className="h-4 w-4" /> Approve</>
+                        )}
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleValidate(request.walletFull)}
-                      disabled={validatingWallet !== null}
-                      className="bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white font-black py-3 px-6 rounded-lg transition transform hover:-translate-y-2"
-                    >
-                      {validatingWallet === request.walletFull ? "⏳ Validating..." : "✓ Approve"}
-                    </button>
+                    <div className="border-t border-cream-200 pt-4">
+                      <p className="text-sm text-olive-400 mb-1">Requesting Role:</p>
+                      <p className="text-sm font-semibold text-olive-800 flex items-center gap-2">
+                        <RoleIcon className="h-5 w-5 text-olive-600" /> {formatRole(request.requestedRole)}
+                      </p>
+                    </div>
                   </div>
-                  <div className="border-t-4 border-black pt-4">
-                    <p className="text-sm text-gray-600 font-semibold mb-1">Requesting Role:</p>
-                    <p className="text-xl font-black text-black">
-                      {getRoleEmoji(request.requestedRole)} {formatRole(request.requestedRole)}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
       )}
 
-      {/* Validated Roles Tab */}
       {tab === "validated" && (
         <div>
           {validatedRoles.length === 0 ? (
-            <div className="bg-white border-4 border-black rounded-lg p-12 text-center">
-              <div className="text-6xl mb-4">👤</div>
-              <h3 className="text-2xl font-black text-black mb-2">No Validated Roles Yet</h3>
-              <p className="text-gray-600 font-medium">
-                Start by approving pending role requests above to validate users.
-              </p>
+            <div className="bg-white border border-cream-200 rounded-lg p-8 text-center">
+              <User className="h-8 w-8 text-olive-300 mx-auto mb-4" />
+              <h3 className="text-base font-semibold text-olive-800 mb-2">No Validated Roles Yet</h3>
+              <p className="text-olive-500 font-medium">Start by approving pending role requests above.</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {validatedRoles.map((role) => (
-                <div
-                  key={role.pda}
-                  className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition"
-                >
-                  <div className="flex justify-between items-start">
-                    <div className="flex items-start gap-4">
-                      <div className="text-4xl">{getRoleEmoji(role.role)}</div>
-                      <div>
-                        <div className="text-sm font-semibold text-gray-600 mb-1">Wallet Address</div>
-                        <div className="font-black text-gray-900 text-lg">{role.wallet}</div>
-                        <div className="text-xs text-gray-500 mt-2">{role.walletFull}</div>
-                        <div className="text-xs text-gray-500 mt-1">PDA: {formatAddress(role.pda)}</div>
+              {validatedRoles.map((role) => {
+                const RoleIcon = getRoleIcon(role.role);
+                return (
+                  <div key={role.pda} className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+                    <div className="flex justify-between items-start">
+                      <div className="flex items-start gap-4">
+                        <RoleIcon className="h-8 w-8 text-olive-600 mt-1" />
+                        <div>
+                          <div className="text-sm font-semibold text-olive-500 mb-1">Wallet Address</div>
+                          <div className="font-semibold text-olive-800 text-lg">{role.wallet}</div>
+                          <div className="text-xs text-olive-400 mt-2">{role.walletFull}</div>
+                          <div className="text-xs text-olive-400 mt-1">PDA: {formatAddress(role.pda)}</div>
+                        </div>
+                      </div>
+                      <div className="text-center">
+                        <div className="px-4 py-2 bg-olive-100 text-olive-800 font-bold rounded-lg border border-olive-300">
+                          <CheckCircle className="h-5 w-5 inline" />
+                        </div>
+                        <p className="text-xs font-semibold text-olive-500 mt-2">Validated</p>
                       </div>
                     </div>
-                    <div className="text-center">
-                      <div className="px-4 py-2 bg-green-100 text-green-800 font-black rounded-lg border-2 border-green-800">
-                        ✓
-                      </div>
-                      <p className="text-xs font-semibold text-gray-600 mt-2">Validated</p>
+                    <div className="border-t border-cream-200 mt-4 pt-4">
+                      <p className="text-sm text-olive-400 mb-1">Approved Role:</p>
+                      <p className="text-sm font-semibold text-olive-800 flex items-center gap-2">
+                        <RoleIcon className="h-5 w-5 text-olive-600" /> {formatRole(role.role)}
+                      </p>
                     </div>
                   </div>
-                  <div className="border-t-4 border-black mt-4 pt-4">
-                    <p className="text-sm text-gray-600 font-semibold mb-1">Approved Role:</p>
-                    <p className="text-xl font-black text-black">
-                      {getRoleEmoji(role.role)} {formatRole(role.role)}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

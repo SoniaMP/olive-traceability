@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useRole } from "@/lib/hooks/useRole";
 import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
+import { Loader2, Link2, Users, Package, CheckCircle, Map, BookOpen } from "lucide-react";
 
 export default function ConsumerDashboard() {
   const router = useRouter();
@@ -27,8 +28,8 @@ export default function ConsumerDashboard() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-6xl mb-4">⏳</div>
-          <p className="text-lg text-gray-600">Loading your dashboard...</p>
+          <Loader2 className="h-8 w-8 text-olive-500 animate-spin mx-auto mb-3" />
+          <p className="text-sm text-olive-400">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -38,8 +39,8 @@ export default function ConsumerDashboard() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-6xl mb-4">🔗</div>
-          <p className="text-lg text-gray-600">Please connect your wallet</p>
+          <Link2 className="h-8 w-8 text-olive-500 mx-auto mb-3" />
+          <p className="text-sm text-olive-400">Please connect your wallet</p>
         </div>
       </div>
     );
@@ -47,128 +48,100 @@ export default function ConsumerDashboard() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="bg-black text-white py-16 px-4 border-b-4 border-black">
+      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="text-6xl mb-4">👥</div>
-          <h1 className="text-5xl font-black mb-4">Consumer Dashboard</h1>
-          <p className="text-xl text-gray-300 max-w-2xl">
+          <Users className="h-8 w-8 mb-2 text-olive-500" />
+          <h1 className="text-2xl font-semibold text-olive-800 mb-1">Consumer Dashboard</h1>
+          <p className="text-sm text-olive-500 max-w-2xl">
             Verify product authenticity and trace the complete journey from producer to your hands.
           </p>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-16">
-        {/* Quick Stats */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-black text-black mb-8">Quick Stats</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Verified Products */}
-            <div className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition">
-              <p className="text-sm font-semibold text-gray-600 mb-2">Verified Products</p>
-              <p className="text-4xl font-black text-black">{balances.length}</p>
-              <p className="text-xs text-gray-500 mt-3">With full traceability</p>
+      <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="mb-10">
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Quick Stats</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+              <p className="text-xs text-olive-400 mb-1">Verified Products</p>
+              <p className="text-2xl font-semibold text-olive-800">{balances.length}</p>
+              <p className="text-xs text-olive-400 mt-1">With full traceability</p>
             </div>
-
-            {/* Trust Level */}
-            <div className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition">
-              <p className="text-sm font-semibold text-gray-600 mb-2">Trust Score</p>
-              <p className="text-4xl font-black text-black">100%</p>
-              <p className="text-xs text-gray-500 mt-3">Fully transparent</p>
+            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+              <p className="text-xs text-olive-400 mb-1">Trust Score</p>
+              <p className="text-2xl font-semibold text-olive-800">100%</p>
+              <p className="text-xs text-olive-400 mt-1">Fully transparent</p>
             </div>
-
-            {/* Network Status */}
-            <div className="bg-white border-4 border-black rounded-lg p-6 hover:shadow-2xl transition">
-              <p className="text-sm font-semibold text-gray-600 mb-2">Network Status</p>
-              <p className="text-4xl font-black text-black">✓</p>
-              <p className="text-xs text-gray-500 mt-3">Connected and verified</p>
+            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+              <p className="text-xs text-olive-400 mb-1">Network Status</p>
+              <p className="text-2xl font-semibold text-olive-800">&#10003;</p>
+              <p className="text-xs text-olive-400 mt-1">Connected and verified</p>
             </div>
           </div>
         </div>
 
-        {/* Action Cards */}
-        <div className="mb-16">
-          <h2 className="text-3xl font-black text-black mb-8">Quick Actions</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* View Products */}
+        <div className="mb-10">
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Quick Actions</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border-4 border-black rounded-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-2 text-left w-full group"
+              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
-              <div className="text-5xl mb-4 group-hover:scale-110 transition">📦</div>
-              <h3 className="text-2xl font-black text-black mb-3">My Products</h3>
-              <p className="text-gray-700 font-medium mb-4">
-                View all products you own with complete supply chain history.
-              </p>
-              <p className="text-sm font-semibold text-black">View Products ({balances.length}) →</p>
+              <Package className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
+              <h3 className="text-base font-semibold text-olive-800 mb-1">My Products</h3>
+              <p className="text-olive-500 text-sm mb-2">View all products you own with complete supply chain history.</p>
+              <p className="text-xs font-medium text-olive-600">View Products ({balances.length}) &rarr;</p>
             </button>
 
-            {/* Verify Product */}
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border-4 border-black rounded-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-2 text-left w-full group"
+              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
-              <div className="text-5xl mb-4 group-hover:scale-110 transition">✅</div>
-              <h3 className="text-2xl font-black text-black mb-3">Verify Authenticity</h3>
-              <p className="text-gray-700 font-medium mb-4">
-                Check the complete history and authenticity of any product.
-              </p>
-              <p className="text-sm font-semibold text-black">Verify Products →</p>
+              <CheckCircle className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Verify Authenticity</h3>
+              <p className="text-olive-500 text-sm mb-2">Check the complete history and authenticity of any product.</p>
+              <p className="text-xs font-medium text-olive-600">Verify Products &rarr;</p>
             </button>
 
-            {/* Trace Journey */}
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border-4 border-black rounded-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-2 text-left w-full group"
+              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
-              <div className="text-5xl mb-4 group-hover:scale-110 transition">🗺️</div>
-              <h3 className="text-2xl font-black text-black mb-3">Trace Journey</h3>
-              <p className="text-gray-700 font-medium mb-4">
-                Follow your product from producer through the entire supply chain.
-              </p>
-              <p className="text-sm font-semibold text-black">View History →</p>
+              <Map className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Trace Journey</h3>
+              <p className="text-olive-500 text-sm mb-2">Follow your product from producer through the entire supply chain.</p>
+              <p className="text-xs font-medium text-olive-600">View History &rarr;</p>
             </button>
 
-            {/* Learn More */}
             <button
               onClick={() => router.push("/")}
-              className="bg-white border-4 border-black rounded-lg p-8 hover:shadow-2xl transition transform hover:-translate-y-2 text-left w-full group"
+              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
-              <div className="text-5xl mb-4 group-hover:scale-110 transition">📚</div>
-              <h3 className="text-2xl font-black text-black mb-3">Learn More</h3>
-              <p className="text-gray-700 font-medium mb-4">
-                Understand product verification and supply chain transparency.
-              </p>
-              <p className="text-sm font-semibold text-black">Read Docs →</p>
+              <BookOpen className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Learn More</h3>
+              <p className="text-olive-500 text-sm mb-2">Understand product verification and supply chain transparency.</p>
+              <p className="text-xs font-medium text-olive-600">Read Docs &rarr;</p>
             </button>
           </div>
         </div>
 
-        {/* Welcome Guide */}
-        <div className="bg-black text-white rounded-lg border-4 border-black p-12">
-          <h2 className="text-3xl font-black mb-6">Getting Started Guide 🚀</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Getting Started Guide</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <div className="text-4xl mb-3">1️⃣</div>
-              <h3 className="text-lg font-black mb-2">View Your Products</h3>
-              <p className="text-gray-300 font-medium text-sm">
-                Browse all products in your possession with their metadata.
-              </p>
+              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">1</div>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">View Your Products</h3>
+              <p className="text-olive-500 text-xs">Browse all products in your possession with their metadata.</p>
             </div>
             <div>
-              <div className="text-4xl mb-3">2️⃣</div>
-              <h3 className="text-lg font-black mb-2">Verify Origin</h3>
-              <p className="text-gray-300 font-medium text-sm">
-                Verify the authenticity and confirm the producer of any item.
-              </p>
+              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">2</div>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Verify Origin</h3>
+              <p className="text-olive-500 text-xs">Verify the authenticity and confirm the producer of any item.</p>
             </div>
             <div>
-              <div className="text-4xl mb-3">3️⃣</div>
-              <h3 className="text-lg font-black mb-2">Track Entire Journey</h3>
-              <p className="text-gray-300 font-medium text-sm">
-                See the complete path from production to distribution to your purchase.
-              </p>
+              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">3</div>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Track Entire Journey</h3>
+              <p className="text-olive-500 text-xs">See the complete path from production to distribution to your purchase.</p>
             </div>
           </div>
         </div>

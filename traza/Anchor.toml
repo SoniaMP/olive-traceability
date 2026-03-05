@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-traza = "27w7DWngggMpAEERYrin3rKKkcyaLFvV5VmvP2nEKFys"
+traza = "CmEQhrBuMMbcNZb2koJuvQcBdYbsF6oczgzgZmLbvCVt"
 
 [registry]
 url = "https://api.apr.dev"

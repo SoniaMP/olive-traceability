@@ -1,15 +1,8 @@
 import { useEffect, useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useProgram } from "@/lib/context/ProgramProvider";
-import { Traza } from "@/types/traza";
 
-type TokenStatus = Traza["types"][5]["type"]["variants"][number]["name"];
-type Role = Traza["types"][3]["type"]["variants"][number]["name"];
-
-/**
- * Normalize enum objects to strings
- */
-function normalizeEnumValue(value: any): string {
+function normalizeEnumValue(value: unknown): string {
   if (typeof value === "string") return value;
   if (typeof value === "object" && value) {
     return Object.keys(value)[0] || "";
@@ -20,19 +13,19 @@ function normalizeEnumValue(value: any): string {
 export interface Token {
   mint: PublicKey;
   creator: PublicKey;
-  creatorRole: string; // Normalized to string
-  currentOwner: PublicKey;
-  amount: bigint;
-  status: string; // Normalized to string
+  creatorRole: string;
+  totalSupply: bigint;
+  status: string;
   sourceTokens: PublicKey[];
   metadata: string;
   createdAt: number;
+  processCount: number;
+  certificateCount: number;
   pda: PublicKey;
 }
 
 interface UseTokensReturn {
   tokens: Token[];
-  ownedTokens: Token[];
   loading: boolean;
   error: string | null;
   refetch: () => Promise<void>;
@@ -41,50 +34,40 @@ interface UseTokensReturn {
 export function useTokens(userWallet?: PublicKey): UseTokensReturn {
   const { program } = useProgram();
   const [tokens, setTokens] = useState<Token[]>([]);
-  const [ownedTokens, setOwnedTokens] = useState<Token[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchTokens = async () => {
     if (!program || !userWallet) {
       setTokens([]);
-      setOwnedTokens([]);
       setLoading(false);
       return;
     }
 
     try {
       setError(null);
-
-      // Fetch all tokens from the program
       const allTokenAccounts = await program.account.traceToken.all();
 
-      const formatTokens = (accounts: any[]): Token[] =>
-        accounts.map((account) => ({
+      const createdByUser = allTokenAccounts
+        .filter(
+          (account) =>
+            account.account.creator.toString() === userWallet.toString(),
+        )
+        .map((account) => ({
           mint: account.account.mint,
           creator: account.account.creator,
           creatorRole: normalizeEnumValue(account.account.creatorRole),
-          currentOwner: account.account.currentOwner,
-          amount: BigInt(account.account.amount.toString()),
+          totalSupply: BigInt(account.account.totalSupply.toString()),
           status: normalizeEnumValue(account.account.status),
           sourceTokens: account.account.sourceTokens,
           metadata: account.account.metadata,
           createdAt: account.account.createdAt.toNumber(),
+          processCount: account.account.processCount,
+          certificateCount: account.account.certificateCount,
           pda: account.publicKey,
         }));
 
-      // Filter tokens created by user
-      const createdByUser = allTokenAccounts.filter(
-        (account) => account.account.creator.toString() === userWallet.toString()
-      );
-
-      // Filter tokens owned by user
-      const ownedByUser = allTokenAccounts.filter(
-        (account) => account.account.currentOwner.toString() === userWallet.toString()
-      );
-
-      setTokens(formatTokens(createdByUser));
-      setOwnedTokens(formatTokens(ownedByUser));
+      setTokens(createdByUser);
       setLoading(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch tokens");
@@ -96,11 +79,5 @@ export function useTokens(userWallet?: PublicKey): UseTokensReturn {
     fetchTokens();
   }, [program, userWallet]);
 
-  return {
-    tokens,
-    ownedTokens,
-    loading,
-    error,
-    refetch: fetchTokens,
-  };
+  return { tokens, loading, error, refetch: fetchTokens };
 }

@@ -6,6 +6,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useRouter } from "next/navigation";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { createToken } from "@/lib/solana/instructions";
+import { Package, FileText, Hash, Loader2, Check } from "lucide-react";
 
 export default function CreateTokenPage() {
   const router = useRouter();
@@ -47,22 +48,21 @@ export default function CreateTokenPage() {
 
   return (
     <div>
-      {/* Hero Section */}
-      <div className="bg-black text-white py-12 px-4 border-b-4 border-black mb-12">
+      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
         <div className="max-w-7xl mx-auto">
-          <div className="text-5xl mb-4">📦</div>
-          <h1 className="text-4xl font-black mb-2">Create New Token</h1>
-          <p className="text-gray-300 font-medium">
+          <Package className="h-7 w-7 mb-4 text-olive-500" />
+          <h1 className="text-xl font-semibold mb-2">Create New Token</h1>
+          <p className="text-olive-500">
             Create a new product token to start tracking in the supply chain
           </p>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 pb-12">
-        <form onSubmit={handleSubmit} className="bg-white border-4 border-black rounded-lg p-8 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 pb-8">
+        <form onSubmit={handleSubmit} className="bg-white border border-cream-200 rounded-lg p-5 space-y-6">
           <div>
-            <label htmlFor="metadata" className="block text-sm font-black text-black mb-3">
-              📝 Token Metadata
+            <label htmlFor="metadata" className="block text-sm font-semibold text-olive-800 mb-3">
+              <FileText className="inline h-4 w-4 mr-1" /> Token Metadata
             </label>
             <input
               id="metadata"
@@ -71,17 +71,17 @@ export default function CreateTokenPage() {
               onChange={(e) => setMetadata(e.target.value)}
               placeholder="e.g., Lote 001 - Organic Coffee"
               maxLength={256}
-              className="w-full px-4 py-3 text-black bg-gray-50 border-4 border-black rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:bg-white"
+              className="w-full px-4 py-3 text-olive-800 bg-cream-50 border border-cream-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
               required
             />
-            <p className="text-xs text-gray-600 font-semibold mt-2">
+            <p className="text-xs text-olive-400 mt-2">
               {metadata.length}/256 characters
             </p>
           </div>
 
           <div>
-            <label htmlFor="amount" className="block text-sm font-black text-black mb-3">
-              🔢 Amount
+            <label htmlFor="amount" className="block text-sm font-semibold text-olive-800 mb-3">
+              <Hash className="inline h-4 w-4 mr-1" /> Amount
             </label>
             <input
               id="amount"
@@ -90,17 +90,17 @@ export default function CreateTokenPage() {
               onChange={(e) => setAmount(e.target.value)}
               placeholder="e.g., 1000"
               min="1"
-              className="w-full px-4 py-3 text-black bg-gray-50 border-4 border-black rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-400 focus:bg-white"
+              className="w-full px-4 py-3 text-olive-800 bg-cream-50 border border-cream-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
               required
             />
-            <p className="text-xs text-gray-600 font-semibold mt-2">
+            <p className="text-xs text-olive-400 mt-2">
               Total units of this token
             </p>
           </div>
 
           {error && (
-            <div className="bg-red-50 border-4 border-red-200 text-red-800 px-6 py-4 rounded-lg font-semibold">
-              ⚠️ {error}
+            <div className="bg-red-50 border border-red-200 text-red-800 px-6 py-4 rounded-lg font-semibold">
+              {error}
             </div>
           )}
 
@@ -108,16 +108,20 @@ export default function CreateTokenPage() {
             <button
               type="submit"
               disabled={isSubmitting || !metadata || !amount}
-              className="flex-1 bg-black hover:bg-gray-800 disabled:bg-gray-400 text-white font-black py-3 rounded-lg transition transform hover:-translate-y-2"
+              className="flex-1 bg-olive-600 hover:bg-olive-700 disabled:bg-gray-400 text-white font-medium py-3 rounded-lg transition flex items-center justify-center gap-2"
             >
-              {isSubmitting ? "⏳ Creating..." : "✓ Create Token"}
+              {isSubmitting ? (
+                <><Loader2 className="h-4 w-4 animate-spin" /> Creating...</>
+              ) : (
+                <><Check className="h-4 w-4" /> Create Token</>
+              )}
             </button>
             <button
               type="button"
               onClick={() => router.back()}
-              className="px-6 bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 rounded-lg transition"
+              className="px-6 bg-cream-200 hover:bg-cream-300 text-olive-800 font-semibold py-3 rounded-lg transition"
             >
-              ← Cancel
+              &larr; Cancel
             </button>
           </div>
       </form>

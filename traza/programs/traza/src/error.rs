@@ -46,4 +46,31 @@ pub enum TrazaError {
 
     #[msg("Metadata exceeds maximum length")]
     MetadataTooLong,
+
+    #[msg("Process type exceeds maximum length")]
+    ProcessTypeTooLong,
+
+    #[msg("Location exceeds maximum length")]
+    LocationTooLong,
+
+    #[msg("Process metadata exceeds maximum length")]
+    ProcessMetadataTooLong,
+
+    #[msg("Certificate type exceeds maximum length")]
+    CertTypeTooLong,
+
+    #[msg("Issuer name exceeds maximum length")]
+    IssuerTooLong,
+
+    #[msg("Document hash exceeds maximum length")]
+    DocumentHashTooLong,
+
+    #[msg("Unauthorized certificate issuer")]
+    UnauthorizedCertificateIssuer,
+
+    #[msg("Certificate is already revoked")]
+    CertificateAlreadyRevoked,
+
+    #[msg("Expiry date must be in the future")]
+    InvalidExpiryDate,
 }

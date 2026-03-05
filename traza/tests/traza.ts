@@ -18,39 +18,80 @@ describe("traza", () => {
 
   const [configPda] = PublicKey.findProgramAddressSync(
     [Buffer.from("config")],
-    program.programId
+    program.programId,
   );
 
   const roleRegistryPda = (wallet: PublicKey) =>
     PublicKey.findProgramAddressSync(
       [Buffer.from("role_registry"), wallet.toBuffer()],
-      program.programId
+      program.programId,
     )[0];
 
   const pendingRolePda = (wallet: PublicKey) =>
     PublicKey.findProgramAddressSync(
       [Buffer.from("pending_role"), wallet.toBuffer()],
-      program.programId
+      program.programId,
     )[0];
 
   const traceTokenPda = (mint: PublicKey) =>
     PublicKey.findProgramAddressSync(
       [Buffer.from("trace_token"), mint.toBuffer()],
-      program.programId
+      program.programId,
     )[0];
 
-  const pendingTransferPda = (mint: PublicKey) =>
+  const tokenBalancePda = (mint: PublicKey, owner: PublicKey) =>
     PublicKey.findProgramAddressSync(
-      [Buffer.from("pending_transfer"), mint.toBuffer()],
-      program.programId
+      [Buffer.from("token_balance"), mint.toBuffer(), owner.toBuffer()],
+      program.programId,
     )[0];
+
+  const pendingTransferPda = (
+    mint: PublicKey,
+    from: PublicKey,
+    to: PublicKey,
+  ) =>
+    PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("pending_transfer"),
+        mint.toBuffer(),
+        from.toBuffer(),
+        to.toBuffer(),
+      ],
+      program.programId,
+    )[0];
+
+  const processPda = (mint: PublicKey, index: number) => {
+    const buf = Buffer.alloc(2);
+    buf.writeUInt16LE(index);
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from("process"), mint.toBuffer(), buf],
+      program.programId,
+    )[0];
+  };
+
+  const certificatePda = (mint: PublicKey, index: number) => {
+    const buf = Buffer.alloc(2);
+    buf.writeUInt16LE(index);
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from("certificate"), mint.toBuffer(), buf],
+      program.programId,
+    )[0];
+  };
+
+  // Mint used across process/certificate tests
+  let factoryMint: Keypair;
+  let producerMint: Keypair;
 
   before(async () => {
-    const sig = await provider.connection.requestAirdrop(
-      producerKeypair.publicKey,
-      1e9
-    );
-    await provider.connection.confirmTransaction(sig);
+    for (const kp of [
+      producerKeypair,
+      factoryKeypair,
+      retailerKeypair,
+      consumerKeypair,
+    ]) {
+      const sig = await provider.connection.requestAirdrop(kp.publicKey, 2e9);
+      await provider.connection.confirmTransaction(sig);
+    }
   });
 
   it("Initialize program", async () => {
@@ -64,48 +105,21 @@ describe("traza", () => {
       .rpc();
 
     const config = await program.account.programConfig.fetch(configPda);
-    expect(config.authority.toString()).to.equal(authority.publicKey.toString());
+    expect(config.authority.toString()).to.equal(
+      authority.publicKey.toString(),
+    );
     expect(config.initialized).to.be.true;
   });
 
-  it("Register and validate Producer role", async () => {
-    await program.methods
-      .registerRole({ producer: {} })
-      .accounts({
-        pendingRole: pendingRolePda(producerKeypair.publicKey),
-        roleRegistry: roleRegistryPda(producerKeypair.publicKey),
-        wallet: producerKeypair.publicKey,
-        systemProgram: SystemProgram.programId,
-      })
-      .signers([producerKeypair])
-      .rpc();
-
-    await program.methods
-      .validateRole()
-      .accounts({
-        programConfig: configPda,
-        pendingRole: pendingRolePda(producerKeypair.publicKey),
-        roleRegistry: roleRegistryPda(producerKeypair.publicKey),
-        authority: authority.publicKey,
-        systemProgram: SystemProgram.programId,
-      })
-      .rpc();
-
-    const registry = await program.account.roleRegistry.fetch(
-      roleRegistryPda(producerKeypair.publicKey)
-    );
-    expect(registry.role.producer).to.not.be.undefined;
-  });
-
-  it("Register and validate Factory, Retailer, Consumer roles", async () => {
-    for (const [kp, role] of [
+  it("Register and validate all roles", async () => {
+    const pairs: [Keypair, object][] = [
+      [producerKeypair, { producer: {} }],
       [factoryKeypair, { factory: {} }],
       [retailerKeypair, { retailer: {} }],
       [consumerKeypair, { consumer: {} }],
-    ] as [Keypair, object][]) {
-      const sig = await provider.connection.requestAirdrop(kp.publicKey, 1e9);
-      await provider.connection.confirmTransaction(sig);
+    ];
 
+    for (const [kp, role] of pairs) {
       await program.methods
         .registerRole(role)
         .accounts({
@@ -128,42 +142,23 @@ describe("traza", () => {
         })
         .rpc();
     }
+
+    const registry = await program.account.roleRegistry.fetch(
+      roleRegistryPda(producerKeypair.publicKey),
+    );
+    expect(registry.role.producer).to.not.be.undefined;
   });
 
   it("Producer creates token", async () => {
-    const mint = Keypair.generate();
+    producerMint = Keypair.generate();
     await program.methods
-      .createToken(new anchor.BN(100), "Coffee batch 001")
-      .accounts({
-        traceToken: traceTokenPda(mint.publicKey),
-        mint: mint.publicKey,
-        roleRegistry: roleRegistryPda(producerKeypair.publicKey),
-        creator: producerKeypair.publicKey,
-        systemProgram: SystemProgram.programId,
-      })
-      .signers([producerKeypair, mint])
-      .rpc();
-
-    const token = await program.account.traceToken.fetch(
-      traceTokenPda(mint.publicKey)
-    );
-    expect(token.amount.toNumber()).to.equal(100);
-    expect(token.creator.toString()).to.equal(
-      producerKeypair.publicKey.toString()
-    );
-    expect(token.currentOwner.toString()).to.equal(
-      producerKeypair.publicKey.toString()
-    );
-  });
-
-  it("Full flow: Producer -> Factory -> Retailer -> Consumer", async () => {
-    const producerMint = Keypair.generate();
-    const factoryMint = Keypair.generate();
-
-    await program.methods
-      .createToken(new anchor.BN(50), "Raw beans")
+      .createToken(new anchor.BN(500), "500kg Manzanilla, Finca Los Olivos")
       .accounts({
         traceToken: traceTokenPda(producerMint.publicKey),
+        creatorBalance: tokenBalancePda(
+          producerMint.publicKey,
+          producerKeypair.publicKey,
+        ),
         mint: producerMint.publicKey,
         roleRegistry: roleRegistryPda(producerKeypair.publicKey),
         creator: producerKeypair.publicKey,
@@ -172,8 +167,21 @@ describe("traza", () => {
       .signers([producerKeypair, producerMint])
       .rpc();
 
+    const token = await program.account.traceToken.fetch(
+      traceTokenPda(producerMint.publicKey),
+    );
+    expect(token.totalSupply.toNumber()).to.equal(500);
+    expect(token.processCount).to.equal(0);
+    expect(token.certificateCount).to.equal(0);
+  });
+
+  it("Factory creates token with source", async () => {
+    factoryMint = Keypair.generate();
     await program.methods
-      .createToken(new anchor.BN(50), "Roasted coffee")
+      .createToken(
+        new anchor.BN(100),
+        "Aceitunas Manzanilla envasadas 250g",
+      )
       .remainingAccounts([
         {
           pubkey: traceTokenPda(producerMint.publicKey),
@@ -183,6 +191,10 @@ describe("traza", () => {
       ])
       .accounts({
         traceToken: traceTokenPda(factoryMint.publicKey),
+        creatorBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          factoryKeypair.publicKey,
+        ),
         mint: factoryMint.publicKey,
         roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
         creator: factoryKeypair.publicKey,
@@ -191,11 +203,123 @@ describe("traza", () => {
       .signers([factoryKeypair, factoryMint])
       .rpc();
 
+    const token = await program.account.traceToken.fetch(
+      traceTokenPda(factoryMint.publicKey),
+    );
+    expect(token.totalSupply.toNumber()).to.equal(100);
+    expect(token.sourceTokens.length).to.equal(1);
+  });
+
+  it("Factory records process", async () => {
+    await program.methods
+      .recordProcess("Recepcion", "Planta Jaen", new anchor.BN(500), new anchor.BN(500), "Lote recibido OK")
+      .accounts({
+        traceToken: traceTokenPda(factoryMint.publicKey),
+        process: processPda(factoryMint.publicKey, 0),
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        operator: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair])
+      .rpc();
+
+    const token = await program.account.traceToken.fetch(
+      traceTokenPda(factoryMint.publicKey),
+    );
+    expect(token.processCount).to.equal(1);
+
+    const process = await program.account.process.fetch(
+      processPda(factoryMint.publicKey, 0),
+    );
+    expect(process.processType).to.equal("Recepcion");
+    expect(process.location).to.equal("Planta Jaen");
+    expect(process.inputQuantity.toNumber()).to.equal(500);
+  });
+
+  it("Factory records second process", async () => {
+    await program.methods
+      .recordProcess("Lavado", "Planta Jaen, Linea 1", new anchor.BN(500), new anchor.BN(490), "Lavado completado")
+      .accounts({
+        traceToken: traceTokenPda(factoryMint.publicKey),
+        process: processPda(factoryMint.publicKey, 1),
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        operator: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair])
+      .rpc();
+
+    const token = await program.account.traceToken.fetch(
+      traceTokenPda(factoryMint.publicKey),
+    );
+    expect(token.processCount).to.equal(2);
+  });
+
+  it("Factory issues certificate", async () => {
+    const expiryDate = Math.floor(Date.now() / 1000) + 365 * 24 * 60 * 60; // 1 year from now
+
+    await program.methods
+      .issueCertificate(
+        "Organico",
+        "CAAE Certificacion",
+        "abc123hash456",
+        new anchor.BN(expiryDate),
+      )
+      .accounts({
+        traceToken: traceTokenPda(factoryMint.publicKey),
+        certificate: certificatePda(factoryMint.publicKey, 0),
+        programConfig: configPda,
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        issuerWallet: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair])
+      .rpc();
+
+    const token = await program.account.traceToken.fetch(
+      traceTokenPda(factoryMint.publicKey),
+    );
+    expect(token.certificateCount).to.equal(1);
+
+    const cert = await program.account.certificate.fetch(
+      certificatePda(factoryMint.publicKey, 0),
+    );
+    expect(cert.certType).to.equal("Organico");
+    expect(cert.issuer).to.equal("CAAE Certificacion");
+    expect(cert.status.valid).to.not.be.undefined;
+  });
+
+  it("Authority revokes certificate", async () => {
+    await program.methods
+      .revokeCertificate()
+      .accounts({
+        programConfig: configPda,
+        certificate: certificatePda(factoryMint.publicKey, 0),
+        authority: authority.publicKey,
+      })
+      .rpc();
+
+    const cert = await program.account.certificate.fetch(
+      certificatePda(factoryMint.publicKey, 0),
+    );
+    expect(cert.status.revoked).to.not.be.undefined;
+  });
+
+  it("Full transfer flow: Factory -> Retailer -> Consumer", async () => {
+    // Factory -> Retailer
     await program.methods
       .initiateTransfer(new anchor.BN(50))
       .accounts({
         traceToken: traceTokenPda(factoryMint.publicKey),
-        pendingTransfer: pendingTransferPda(factoryMint.publicKey),
+        fromBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          factoryKeypair.publicKey,
+        ),
+        pendingTransfer: pendingTransferPda(
+          factoryMint.publicKey,
+          factoryKeypair.publicKey,
+          retailerKeypair.publicKey,
+        ),
         fromRoleRegistry: roleRegistryPda(factoryKeypair.publicKey),
         to: retailerKeypair.publicKey,
         toRoleRegistry: roleRegistryPda(retailerKeypair.publicKey),
@@ -209,25 +333,45 @@ describe("traza", () => {
       .acceptTransfer()
       .accounts({
         traceToken: traceTokenPda(factoryMint.publicKey),
-        pendingTransfer: pendingTransferPda(factoryMint.publicKey),
+        pendingTransfer: pendingTransferPda(
+          factoryMint.publicKey,
+          factoryKeypair.publicKey,
+          retailerKeypair.publicKey,
+        ),
+        fromBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          factoryKeypair.publicKey,
+        ),
+        toBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          retailerKeypair.publicKey,
+        ),
         roleRegistry: roleRegistryPda(retailerKeypair.publicKey),
         to: retailerKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
       })
       .signers([retailerKeypair])
       .rpc();
 
-    let token = await program.account.traceToken.fetch(
-      traceTokenPda(factoryMint.publicKey)
+    const retailerBalance = await program.account.tokenBalance.fetch(
+      tokenBalancePda(factoryMint.publicKey, retailerKeypair.publicKey),
     );
-    expect(token.currentOwner.toString()).to.equal(
-      retailerKeypair.publicKey.toString()
-    );
+    expect(retailerBalance.balance.toNumber()).to.equal(50);
 
+    // Retailer -> Consumer
     await program.methods
       .initiateTransfer(new anchor.BN(50))
       .accounts({
         traceToken: traceTokenPda(factoryMint.publicKey),
-        pendingTransfer: pendingTransferPda(factoryMint.publicKey),
+        fromBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          retailerKeypair.publicKey,
+        ),
+        pendingTransfer: pendingTransferPda(
+          factoryMint.publicKey,
+          retailerKeypair.publicKey,
+          consumerKeypair.publicKey,
+        ),
         fromRoleRegistry: roleRegistryPda(retailerKeypair.publicKey),
         to: consumerKeypair.publicKey,
         toRoleRegistry: roleRegistryPda(consumerKeypair.publicKey),
@@ -241,18 +385,29 @@ describe("traza", () => {
       .acceptTransfer()
       .accounts({
         traceToken: traceTokenPda(factoryMint.publicKey),
-        pendingTransfer: pendingTransferPda(factoryMint.publicKey),
+        pendingTransfer: pendingTransferPda(
+          factoryMint.publicKey,
+          retailerKeypair.publicKey,
+          consumerKeypair.publicKey,
+        ),
+        fromBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          retailerKeypair.publicKey,
+        ),
+        toBalance: tokenBalancePda(
+          factoryMint.publicKey,
+          consumerKeypair.publicKey,
+        ),
         roleRegistry: roleRegistryPda(consumerKeypair.publicKey),
         to: consumerKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
       })
       .signers([consumerKeypair])
       .rpc();
 
-    token = await program.account.traceToken.fetch(
-      traceTokenPda(factoryMint.publicKey)
+    const consumerBalance = await program.account.tokenBalance.fetch(
+      tokenBalancePda(factoryMint.publicKey, consumerKeypair.publicKey),
     );
-    expect(token.currentOwner.toString()).to.equal(
-      consumerKeypair.publicKey.toString()
-    );
+    expect(consumerBalance.balance.toNumber()).to.equal(50);
   });
 });
