@@ -17,9 +17,9 @@ export function CertificateCard({ certificate, onRevoke, isAuthority }: Certific
   }[certificate.status] || "bg-cream-100 text-olive-700";
 
   const statusLabel = {
-    valid: "Valido",
-    expired: "Expirado",
-    revoked: "Revocado",
+    valid: "Valid",
+    expired: "Expired",
+    revoked: "Revoked",
   }[certificate.status] || certificate.status;
 
   return (
@@ -39,7 +39,7 @@ export function CertificateCard({ certificate, onRevoke, isAuthority }: Certific
           <span className="font-mono text-xs">{formatAddress(certificate.tokenMint)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-olive-400">Emisor:</span>
+          <span className="text-olive-400">Issuer:</span>
           <span className="text-xs">{certificate.issuer || formatAddress(certificate.issuerWallet)}</span>
         </div>
         {certificate.documentHash && (
@@ -49,11 +49,11 @@ export function CertificateCard({ certificate, onRevoke, isAuthority }: Certific
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-olive-400">Emitido:</span>
+          <span className="text-olive-400">Issued:</span>
           <span className="text-xs">{formatDate(certificate.issuedDate)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-olive-400">Expira:</span>
+          <span className="text-olive-400">Expires:</span>
           <span className="text-xs">{formatDate(certificate.expiryDate)}</span>
         </div>
       </div>
@@ -63,7 +63,7 @@ export function CertificateCard({ certificate, onRevoke, isAuthority }: Certific
           onClick={() => onRevoke(certificate.pda.toString())}
           className="mt-3 w-full bg-terra-500 text-white font-bold py-2 rounded-lg text-sm hover:bg-terra-600 transition"
         >
-          Revocar
+          Revoke
         </button>
       )}
     </div>

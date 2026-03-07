@@ -60,7 +60,7 @@ export default function CertificatesPage() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <Loader2 className="h-8 w-8 text-olive-600 animate-spin mx-auto mb-4" />
-          <p className="text-lg text-olive-500">Cargando...</p>
+          <p className="text-lg text-olive-500">Loading...</p>
         </div>
       </div>
     );
@@ -75,8 +75,8 @@ export default function CertificatesPage() {
       <div className="bg-gradient-to-r from-olive-700 to-olive-800 text-white py-8 px-4">
         <div className="max-w-7xl mx-auto">
           <Award className="h-7 w-7 mb-3 text-olive-500" />
-          <h1 className="text-xl font-semibold mb-2">Certificados</h1>
-          <p className="text-lg text-olive-500">Emite y gestiona certificados de calidad, origen y normativas.</p>
+          <h1 className="text-xl font-semibold mb-2">Certificates</h1>
+          <p className="text-lg text-olive-500">Issue and manage quality, origin and regulatory certificates.</p>
         </div>
       </div>
 
@@ -87,23 +87,23 @@ export default function CertificatesPage() {
           </div>
           <div className="lg:col-span-2">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-semibold text-olive-800">Certificados ({filteredCerts.length})</h3>
+              <h3 className="text-sm font-semibold text-olive-800">Certificates ({filteredCerts.length})</h3>
               <select
                 onChange={(e) => setSelectedMint(e.target.value ? new PublicKey(e.target.value) : undefined)}
                 className="border border-cream-200 rounded-lg px-3 py-1 text-sm focus:ring-2 focus:ring-olive-400"
               >
-                <option value="">Todos los tokens</option>
+                <option value="">All tokens</option>
                 {tokenOptions.map((t) => (
                   <option key={t.mint.toString()} value={t.mint.toString()}>{t.metadata.slice(0, 20)}</option>
                 ))}
               </select>
             </div>
             {certsLoading ? (
-              <p className="text-olive-400">Cargando certificados...</p>
+              <p className="text-olive-400">Loading certificates...</p>
             ) : filteredCerts.length === 0 ? (
               <div className="bg-cream-50 border border-cream-200 rounded-lg p-5 text-center">
                 <Award className="h-7 w-7 text-olive-300 mx-auto mb-3" />
-                <p className="text-olive-400">No hay certificados emitidos</p>
+                <p className="text-olive-400">No certificates issued</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
- * Hook que previene hydration mismatch esperando a que el cliente esté montado
+ * Hook that prevents hydration mismatch by waiting for the client to mount
  */
 export function useIsMounted() {
   const [isMounted, setIsMounted] = useState(false);

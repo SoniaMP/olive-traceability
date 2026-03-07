@@ -29,7 +29,7 @@ export default function FactoryDashboard() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <Loader2 className="h-8 w-8 text-olive-500 animate-spin mx-auto mb-3" />
-          <p className="text-sm text-olive-400">Cargando tu panel...</p>
+          <p className="text-sm text-olive-400">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -40,7 +40,7 @@ export default function FactoryDashboard() {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <Link2 className="h-8 w-8 text-olive-500 mx-auto mb-3" />
-          <p className="text-sm text-olive-400">Conecta tu wallet</p>
+          <p className="text-sm text-olive-400">Connect your wallet</p>
         </div>
       </div>
     );
@@ -51,46 +51,46 @@ export default function FactoryDashboard() {
       <div className="bg-olive-50 border-b border-cream-200 py-8 px-4">
         <div className="max-w-7xl mx-auto">
           <Factory className="h-8 w-8 mb-2 text-olive-500" />
-          <h1 className="text-2xl font-semibold text-olive-800 mb-1">Panel Envasadora</h1>
+          <h1 className="text-2xl font-semibold text-olive-800 mb-1">Factory Dashboard</h1>
           <p className="text-sm text-olive-500 max-w-2xl">
-            Recibe materia prima, registra procesos industriales, emite certificados y distribuye producto final.
+            Receive raw materials, register industrial processes, issue certificates and distribute the final product.
           </p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-10">
-          <h2 className="text-lg font-semibold text-olive-800 mb-4">Resumen</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Summary</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
-              <p className="text-xs text-olive-400 mb-1">Productos</p>
+              <p className="text-xs text-olive-400 mb-1">Products</p>
               <p className="text-2xl font-semibold text-olive-800">{balances.length}</p>
-              <p className="text-xs text-olive-400 mt-1">Tokens procesados</p>
+              <p className="text-xs text-olive-400 mt-1">Processed tokens</p>
             </div>
             <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
-              <p className="text-xs text-olive-400 mb-1">Capacidad</p>
+              <p className="text-xs text-olive-400 mb-1">Capacity</p>
               <p className="text-2xl font-semibold text-olive-800">&infin;</p>
-              <p className="text-xs text-olive-400 mt-1">Procesamiento ilimitado</p>
+              <p className="text-xs text-olive-400 mt-1">Unlimited processing</p>
             </div>
             <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
-              <p className="text-xs text-olive-400 mb-1">Estado</p>
+              <p className="text-xs text-olive-400 mb-1">Status</p>
               <p className="text-2xl font-semibold text-olive-800">&#10003;</p>
-              <p className="text-xs text-olive-400 mt-1">Conectado y verificado</p>
+              <p className="text-xs text-olive-400 mt-1">Connected and verified</p>
             </div>
           </div>
         </div>
 
         <div className="mb-10">
-          <h2 className="text-lg font-semibold text-olive-800 mb-4">Acciones Rapidas</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Quick Actions</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <button
               onClick={() => router.push("/dashboard/factory/transfers")}
               className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
               <Mail className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
-              <h3 className="text-base font-semibold text-olive-800 mb-1">Recibir Materia Prima</h3>
-              <p className="text-olive-500 text-sm mb-2">Acepta lotes de aceitunas del agricultor.</p>
-              <p className="text-xs font-medium text-olive-600">Ver Transferencias &rarr;</p>
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Receive Raw Materials</h3>
+              <p className="text-olive-500 text-sm mb-2">Accept olive batches from the producer.</p>
+              <p className="text-xs font-medium text-olive-600">View Transfers &rarr;</p>
             </button>
 
             <button
@@ -98,9 +98,9 @@ export default function FactoryDashboard() {
               className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
               <ClipboardList className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
-              <h3 className="text-base font-semibold text-olive-800 mb-1">Registrar Procesos</h3>
-              <p className="text-olive-500 text-sm mb-2">Recepcion, seleccion, lavado, curado, envasado...</p>
-              <p className="text-xs font-medium text-olive-600">Ir a Procesos &rarr;</p>
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Register Processes</h3>
+              <p className="text-olive-500 text-sm mb-2">Reception, sorting, washing, curing, packaging...</p>
+              <p className="text-xs font-medium text-olive-600">Go to Processes &rarr;</p>
             </button>
 
             <button
@@ -108,9 +108,9 @@ export default function FactoryDashboard() {
               className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
               <Award className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
-              <h3 className="text-base font-semibold text-olive-800 mb-1">Certificados</h3>
-              <p className="text-olive-500 text-sm mb-2">Emite certificados: Organico, DOP, ISO, Calidad.</p>
-              <p className="text-xs font-medium text-olive-600">Ir a Certificados &rarr;</p>
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Certificates</h3>
+              <p className="text-olive-500 text-sm mb-2">Issue certificates: Organic, PDO, ISO, Quality.</p>
+              <p className="text-xs font-medium text-olive-600">Go to Certificates &rarr;</p>
             </button>
 
             <button
@@ -118,9 +118,9 @@ export default function FactoryDashboard() {
               className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
               <Settings className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
-              <h3 className="text-base font-semibold text-olive-800 mb-1">Crear Producto Final</h3>
-              <p className="text-olive-500 text-sm mb-2">Crea un nuevo token de producto envasado.</p>
-              <p className="text-xs font-medium text-olive-600">Crear Producto &rarr;</p>
+              <h3 className="text-base font-semibold text-olive-800 mb-1">Create Final Product</h3>
+              <p className="text-olive-500 text-sm mb-2">Create a new packaged product token.</p>
+              <p className="text-xs font-medium text-olive-600">Create Product &rarr;</p>
             </button>
 
             <button
@@ -128,35 +128,35 @@ export default function FactoryDashboard() {
               className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
             >
               <Package className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
-              <h3 className="text-base font-semibold text-olive-800 mb-1">Mi Inventario</h3>
-              <p className="text-olive-500 text-sm mb-2">Ver todos tus productos procesados.</p>
-              <p className="text-xs font-medium text-olive-600">Ver Inventario ({balances.length}) &rarr;</p>
+              <h3 className="text-base font-semibold text-olive-800 mb-1">My Inventory</h3>
+              <p className="text-olive-500 text-sm mb-2">View all your processed products.</p>
+              <p className="text-xs font-medium text-olive-600">View Inventory ({balances.length}) &rarr;</p>
             </button>
           </div>
         </div>
 
         <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
-          <h2 className="text-lg font-semibold text-olive-800 mb-4">Flujo de Trabajo</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-4">Workflow</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div>
               <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">1</div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Recibir</h3>
-              <p className="text-olive-500 text-xs">Acepta lotes de aceitunas del agricultor.</p>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Receive</h3>
+              <p className="text-olive-500 text-xs">Accept olive batches from the producer.</p>
             </div>
             <div>
               <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">2</div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Procesar</h3>
-              <p className="text-olive-500 text-xs">Registra cada etapa del proceso industrial.</p>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Process</h3>
+              <p className="text-olive-500 text-xs">Register each stage of the industrial process.</p>
             </div>
             <div>
               <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">3</div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Certificar</h3>
-              <p className="text-olive-500 text-xs">Emite certificados de calidad y origen.</p>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Certify</h3>
+              <p className="text-olive-500 text-xs">Issue quality and origin certificates.</p>
             </div>
             <div>
               <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">4</div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Distribuir</h3>
-              <p className="text-olive-500 text-xs">Envia el producto final al distribuidor.</p>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Distribute</h3>
+              <p className="text-olive-500 text-xs">Send the final product to the retailer.</p>
             </div>
           </div>
         </div>

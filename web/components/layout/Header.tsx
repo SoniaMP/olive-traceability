@@ -5,8 +5,11 @@ import { useRole } from "@/lib/hooks/useRole";
 import { formatRole } from "@/lib/utils/format";
 
 const WalletMultiButton = dynamic(
-  () => import("@solana/wallet-adapter-react-ui").then((mod) => mod.WalletMultiButton),
-  { ssr: false }
+  () =>
+    import("@solana/wallet-adapter-react-ui").then(
+      (mod) => mod.WalletMultiButton,
+    ),
+  { ssr: false },
 );
 
 export function Header() {
@@ -33,12 +36,16 @@ export function Header() {
   };
 
   return (
-    <header className="bg-white/90 border-b border-cream-200">
+    <header className="bg-olive-600 border-b border-cream-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-olive-800">Solana Trazabilidad</h1>
+          <h1 className="text-xl font-semibold text-olive-50">
+            Olive Traceability
+          </h1>
           {role && (
-            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getRoleColor(role)}`}>
+            <span
+              className={`px-3 py-1 rounded-full text-sm font-semibold ${getRoleColor(role)}`}
+            >
               {formatRole(role)}
             </span>
           )}

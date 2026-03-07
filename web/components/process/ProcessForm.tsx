@@ -4,13 +4,13 @@ import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 
 const PROCESS_TYPES = [
-  "Recepcion",
-  "Seleccion",
-  "Lavado",
-  "Curado",
-  "Envasado",
-  "Etiquetado",
-  "Empaquetado",
+  "Reception",
+  "Sorting",
+  "Washing",
+  "Curing",
+  "Packaging",
+  "Labeling",
+  "Packing",
 ];
 
 interface ProcessFormProps {
@@ -38,7 +38,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedToken) {
-      setError("Selecciona un token");
+      setError("Select a token");
       return;
     }
     setError(null);
@@ -57,13 +57,13 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
       setOutputQty("");
       setMetadata("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al registrar proceso");
+      setError(err instanceof Error ? err.message : "Error registering process");
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-cream-200 rounded-lg p-5 space-y-4">
-      <h3 className="text-xl font-semibold text-olive-800 mb-4">Registrar Proceso</h3>
+      <h3 className="text-xl font-semibold text-olive-800 mb-4">Register Process</h3>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded-lg text-sm">
@@ -78,7 +78,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
           onChange={(e) => setSelectedToken(e.target.value)}
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
         >
-          <option value="">Seleccionar token...</option>
+          <option value="">Select token...</option>
           {tokens.map((t) => (
             <option key={t.mint.toString()} value={t.mint.toString()}>
               {t.metadata} ({t.mint.toString().slice(0, 8)}...)
@@ -88,7 +88,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Tipo de Proceso</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Process Type</label>
         <select
           value={processType}
           onChange={(e) => setProcessType(e.target.value)}
@@ -101,12 +101,12 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Ubicacion</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Location</label>
         <input
           type="text"
           value={location}
           onChange={(e) => setLocation(e.target.value)}
-          placeholder="Planta de envasado, Linea 1"
+          placeholder="Packaging plant, Line 1"
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
           maxLength={64}
         />
@@ -114,7 +114,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-semibold text-olive-700 mb-1">Cantidad Entrada</label>
+          <label className="block text-sm font-semibold text-olive-700 mb-1">Input Amount</label>
           <input
             type="number"
             value={inputQty}
@@ -124,7 +124,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
           />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-olive-700 mb-1">Cantidad Salida</label>
+          <label className="block text-sm font-semibold text-olive-700 mb-1">Output Amount</label>
           <input
             type="number"
             value={outputQty}
@@ -136,11 +136,11 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Notas</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Notes</label>
         <textarea
           value={metadata}
           onChange={(e) => setMetadata(e.target.value)}
-          placeholder="Observaciones del proceso..."
+          placeholder="Process observations..."
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
           rows={2}
           maxLength={128}
@@ -152,7 +152,7 @@ export function ProcessForm({ onSubmit, tokens, isSubmitting }: ProcessFormProps
         disabled={isSubmitting}
         className="w-full bg-olive-700 text-white font-bold py-3 rounded-lg hover:bg-olive-800 transition disabled:opacity-50"
       >
-        {isSubmitting ? "Registrando..." : "Registrar Proceso"}
+        {isSubmitting ? "Registering..." : "Register Process"}
       </button>
     </form>
   );

@@ -43,25 +43,25 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
 
       <div className="grid grid-cols-2 gap-3 mb-3">
         <div>
-          <p className="text-xs text-olive-400">Creador</p>
+          <p className="text-xs text-olive-400">Creator</p>
           <p className="text-sm text-olive-700">
             {formatAddress(token.creator.toString())}
           </p>
         </div>
         <div>
-          <p className="text-xs text-olive-400">Rol</p>
+          <p className="text-xs text-olive-400">Role</p>
           <p className="text-sm text-olive-700">
             {formatRole(token.creatorRole)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-olive-400">Cantidad Total</p>
+          <p className="text-xs text-olive-400">Total Amount</p>
           <p className="text-sm text-olive-700">
             {formatAmount(token.totalSupply.toString())}
           </p>
         </div>
         <div>
-          <p className="text-xs text-olive-400">Procesos / Certs</p>
+          <p className="text-xs text-olive-400">Processes / Certs</p>
           <p className="text-sm text-olive-700">
             {token.processCount} / {token.certificateCount}
           </p>
@@ -70,7 +70,7 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
 
       {token.sourceTokens.length > 0 && (
         <div className="mb-3 p-2.5 bg-cream-50 rounded-md">
-          <p className="text-xs text-olive-400 mb-1">Tokens Fuente ({token.sourceTokens.length})</p>
+          <p className="text-xs text-olive-400 mb-1">Source Tokens ({token.sourceTokens.length})</p>
           <div className="text-xs text-olive-600">
             {token.sourceTokens.map((src) => (
               <div key={src.toString()}>{formatAddress(src.toString())}</div>
@@ -80,7 +80,7 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
       )}
 
       <div className="text-xs text-olive-400">
-        Creado {formatDistance(new Date(token.createdAt * 1000), new Date(), { addSuffix: true })}
+        Created {formatDistance(new Date(token.createdAt * 1000), new Date(), { addSuffix: true })}
       </div>
 
       {onTransfer && (
@@ -88,7 +88,7 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
           onClick={() => onTransfer(token)}
           className="mt-3 w-full bg-olive-600 hover:bg-olive-700 text-white font-medium py-2 rounded-lg transition text-sm"
         >
-          Transferir
+          Transfer
         </button>
       )}
     </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 
-const CERT_TYPES = ["Calidad", "Organico", "ISO 22000", "DOP"];
+const CERT_TYPES = ["Quality", "Organic", "ISO 22000", "PDO"];
 
 interface CertificateFormProps {
   onSubmit: (data: {
@@ -28,11 +28,11 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedToken) {
-      setError("Selecciona un token");
+      setError("Select a token");
       return;
     }
     if (!expiryDate) {
-      setError("Selecciona fecha de expiracion");
+      setError("Select expiration date");
       return;
     }
     setError(null);
@@ -51,13 +51,13 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
       setDocumentHash("");
       setExpiryDate("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al emitir certificado");
+      setError(err instanceof Error ? err.message : "Error issuing certificate");
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-cream-200 rounded-lg p-5 space-y-4">
-      <h3 className="text-xl font-semibold text-olive-800 mb-4">Emitir Certificado</h3>
+      <h3 className="text-xl font-semibold text-olive-800 mb-4">Issue Certificate</h3>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-2 rounded-lg text-sm">
@@ -72,7 +72,7 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
           onChange={(e) => setSelectedToken(e.target.value)}
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
         >
-          <option value="">Seleccionar token...</option>
+          <option value="">Select token...</option>
           {tokens.map((t) => (
             <option key={t.mint.toString()} value={t.mint.toString()}>
               {t.metadata} ({t.mint.toString().slice(0, 8)}...)
@@ -82,7 +82,7 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Tipo de Certificado</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Certificate Type</label>
         <select
           value={certType}
           onChange={(e) => setCertType(e.target.value)}
@@ -95,31 +95,31 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Emisor</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Issuer</label>
         <input
           type="text"
           value={issuerName}
           onChange={(e) => setIssuerName(e.target.value)}
-          placeholder="Organismo certificador"
+          placeholder="Certifying body"
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
           maxLength={64}
         />
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Hash del Documento</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Document Hash</label>
         <input
           type="text"
           value={documentHash}
           onChange={(e) => setDocumentHash(e.target.value)}
-          placeholder="SHA-256 del certificado PDF"
+          placeholder="SHA-256 of the PDF certificate"
           className="w-full border border-cream-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-olive-400"
           maxLength={64}
         />
       </div>
 
       <div>
-        <label className="block text-sm font-semibold text-olive-700 mb-1">Fecha de Expiracion</label>
+        <label className="block text-sm font-semibold text-olive-700 mb-1">Expiration Date</label>
         <input
           type="date"
           value={expiryDate}
@@ -133,7 +133,7 @@ export function CertificateForm({ onSubmit, tokens, isSubmitting }: CertificateF
         disabled={isSubmitting}
         className="w-full bg-olive-700 text-white font-bold py-3 rounded-lg hover:bg-olive-800 transition disabled:opacity-50"
       >
-        {isSubmitting ? "Emitiendo..." : "Emitir Certificado"}
+        {isSubmitting ? "Issuing..." : "Issue Certificate"}
       </button>
     </form>
   );

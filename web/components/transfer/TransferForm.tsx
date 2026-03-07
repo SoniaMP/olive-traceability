@@ -39,12 +39,12 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
       const amount = BigInt(transferAmount);
 
       if (amount <= BigInt(0)) {
-        throw new Error("La cantidad debe ser mayor que cero");
+        throw new Error("Amount must be greater than zero");
       }
 
       if (amount > selectedToken.totalSupply) {
         throw new Error(
-          `Cantidad excede el total (${selectedToken.totalSupply.toString()})`,
+          `Amount exceeds total (${selectedToken.totalSupply.toString()})`,
         );
       }
 
@@ -55,7 +55,7 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
       setRecipientAddress("");
       onSuccess?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error en transferencia");
+      setError(err instanceof Error ? err.message : "Transfer error");
     } finally {
       setIsSubmitting(false);
     }
@@ -65,11 +65,11 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
         <label htmlFor="token" className="block text-sm font-medium text-olive-700 mb-2">
-          <Package className="inline h-4 w-4 mr-1" /> Seleccionar Token
+          <Package className="inline h-4 w-4 mr-1" /> Select Token
         </label>
         {tokens.length === 0 ? (
           <div className="w-full px-4 py-3 text-base text-olive-500 bg-cream-50 border border-cream-300 rounded-lg">
-            No hay tokens disponibles
+            No tokens available
           </div>
         ) : (
           <select
@@ -82,10 +82,10 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
             className="w-full px-4 py-3 text-base text-olive-900 bg-cream-50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white cursor-pointer"
             required
           >
-            <option value="">Seleccionar token...</option>
+            <option value="">Select token...</option>
             {tokens.map((token) => (
               <option key={token.mint.toString()} value={token.mint.toString()}>
-                {token.metadata} ({token.totalSupply.toString()} uds)
+                {token.metadata} ({token.totalSupply.toString()} units)
               </option>
             ))}
           </select>
@@ -95,35 +95,35 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
       {selectedToken && (
         <div>
           <label htmlFor="amount" className="block text-sm font-medium text-olive-700 mb-2">
-            <Hash className="inline h-4 w-4 mr-1" /> Cantidad
+            <Hash className="inline h-4 w-4 mr-1" /> Amount
           </label>
           <input
             id="amount"
             type="number"
             value={transferAmount}
             onChange={(e) => setTransferAmount(e.target.value)}
-            placeholder="ej: 100"
+            placeholder="e.g.: 100"
             min="1"
             max={selectedToken.totalSupply.toString()}
             className="w-full px-4 py-3 text-base text-olive-900 bg-cream-50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
             required
           />
           <p className="text-xs text-olive-500 font-semibold mt-2">
-            Disponible: {selectedToken.totalSupply.toString()} uds
+            Available: {selectedToken.totalSupply.toString()} units
           </p>
         </div>
       )}
 
       <div>
         <label htmlFor="recipient" className="block text-sm font-medium text-olive-700 mb-2">
-          <User className="inline h-4 w-4 mr-1" /> Direccion Destinatario
+          <User className="inline h-4 w-4 mr-1" /> Recipient Address
         </label>
         <input
           id="recipient"
           type="text"
           value={recipientAddress}
           onChange={(e) => setRecipientAddress(e.target.value)}
-          placeholder="ej: 9B5X..."
+          placeholder="e.g.: 9B5X..."
           className="w-full px-4 py-3 text-base text-olive-900 bg-cream-50 border border-cream-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-olive-400 focus:bg-white"
           required
         />
@@ -132,12 +132,12 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
       {selectedToken && transferAmount && (
         <div className="p-4 bg-cream-50 border border-cream-200 rounded-lg">
           <p className="text-sm font-medium text-olive-700 mb-2">
-            <CheckCircle className="inline h-4 w-4 mr-1" /> Resumen
+            <CheckCircle className="inline h-4 w-4 mr-1" /> Summary
           </p>
           <div className="space-y-1.5 text-sm text-olive-600">
             <p>Token: {selectedToken.metadata}</p>
-            <p>Cantidad: {transferAmount} uds</p>
-            <p>Para: {formatAddress(recipientAddress)}</p>
+            <p>Amount: {transferAmount} units</p>
+            <p>To: {formatAddress(recipientAddress)}</p>
           </div>
         </div>
       )}
@@ -153,7 +153,7 @@ export function TransferForm({ program, from, tokens, onSuccess }: TransferFormP
         disabled={isSubmitting || !selectedToken || !transferAmount || !recipientAddress}
         className="w-full bg-olive-600 hover:bg-olive-700 disabled:bg-gray-300 text-white font-medium py-2.5 rounded-lg transition text-sm"
       >
-        {isSubmitting ? "Enviando..." : "Iniciar Transferencia"}
+        {isSubmitting ? "Sending..." : "Start Transfer"}
       </button>
     </form>
   );

@@ -1,10 +1,10 @@
 import { formatDistance } from "date-fns";
 
 const ROLE_LABELS: Record<string, string> = {
-  producer: "Agricultor",
-  factory: "Envasadora",
-  retailer: "Distribuidor",
-  consumer: "Cliente",
+  producer: "Producer",
+  factory: "Factory",
+  retailer: "Retailer",
+  consumer: "Consumer",
 };
 
 /**
@@ -26,7 +26,7 @@ export function formatDate(timestamp: number): string {
 }
 
 /**
- * Format a role name for display in Spanish (olive domain)
+ * Format a role name for display
  */
 export function formatRole(role: any): string {
   if (!role) return "";

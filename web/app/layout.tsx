@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Solana Trazabilidad",
+  title: "Solana Traceability",
   description: "Track products through the supply chain on Solana",
 };
 

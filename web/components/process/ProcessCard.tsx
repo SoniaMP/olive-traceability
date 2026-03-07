@@ -25,17 +25,17 @@ export function ProcessCard({ process }: ProcessCardProps) {
           <span className="font-mono text-xs">{formatAddress(process.tokenMint)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-olive-400">Operador:</span>
+          <span className="text-olive-400">Operator:</span>
           <span className="font-mono text-xs">{formatAddress(process.operator)}</span>
         </div>
         {process.location && (
           <div className="flex justify-between">
-            <span className="text-olive-400">Ubicacion:</span>
+            <span className="text-olive-400">Location:</span>
             <span className="text-xs">{process.location}</span>
           </div>
         )}
         <div className="flex justify-between">
-          <span className="text-olive-400">Entrada/Salida:</span>
+          <span className="text-olive-400">Input/Output:</span>
           <span className="text-xs font-bold">
             {formatAmount(process.inputQuantity.toString())} → {formatAmount(process.outputQuantity.toString())}
           </span>

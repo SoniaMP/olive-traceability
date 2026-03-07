@@ -32,31 +32,31 @@ interface RoleOption {
 const ROLES: RoleOption[] = [
   {
     value: "producer",
-    label: "Agricultor",
+    label: "Producer",
     icon: Leaf,
-    description: "Cultiva aceitunas y crea lotes de materia prima",
-    capabilities: ["Crear lotes", "Registrar cosechas", "Enviar a envasadora"],
+    description: "Grows olives and creates raw material batches",
+    capabilities: ["Create batches", "Register harvests", "Send to factory"],
   },
   {
     value: "factory",
-    label: "Envasadora",
+    label: "Factory",
     icon: Factory,
-    description: "Procesa, envasa y certifica aceitunas",
-    capabilities: ["Recibir materia prima", "Registrar procesos", "Emitir certificados"],
+    description: "Processes, packages and certifies olives",
+    capabilities: ["Receive raw materials", "Register processes", "Issue certificates"],
   },
   {
     value: "retailer",
-    label: "Distribuidor",
+    label: "Retailer",
     icon: Truck,
-    description: "Distribuye productos envasados a clientes",
-    capabilities: ["Recibir productos", "Gestionar inventario", "Distribuir a clientes"],
+    description: "Distributes packaged products to customers",
+    capabilities: ["Receive products", "Manage inventory", "Distribute to customers"],
   },
   {
     value: "consumer",
-    label: "Cliente",
+    label: "Consumer",
     icon: ShoppingCart,
-    description: "Verifica la trazabilidad completa del producto",
-    capabilities: ["Ver trazabilidad", "Verificar origen", "Consultar certificados"],
+    description: "Verifies the complete product traceability",
+    capabilities: ["View traceability", "Verify origin", "Check certificates"],
   },
 ];
 
@@ -83,7 +83,7 @@ export default function RegisterRolePage() {
         router.push("/dashboard");
       }, 2000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al registrar rol");
+      setError(err instanceof Error ? err.message : "Error registering role");
       setIsSubmitting(false);
     }
   };
@@ -93,7 +93,7 @@ export default function RegisterRolePage() {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="text-center">
           <Loader2 className="h-8 w-8 text-olive-500 animate-spin mx-auto mb-3" />
-          <div className="text-sm text-olive-400">Cargando...</div>
+          <div className="text-sm text-olive-400">Loading...</div>
         </div>
       </div>
     );
@@ -104,9 +104,9 @@ export default function RegisterRolePage() {
       <div className="min-h-screen flex items-center justify-center bg-cream-50">
         <div className="bg-white border border-cream-200 rounded-lg p-6 max-w-md text-center">
           <Link2 className="h-8 w-8 text-olive-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-olive-800 mb-1">Conecta tu Wallet</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-1">Connect Your Wallet</h2>
           <p className="text-olive-500 text-sm">
-            Conecta tu wallet de Solana para registrarte en la cadena de trazabilidad.
+            Connect your Solana wallet to register in the traceability chain.
           </p>
         </div>
       </div>
@@ -118,12 +118,12 @@ export default function RegisterRolePage() {
       <div className="min-h-screen flex items-center justify-center bg-cream-50 p-4">
         <div className="bg-white border border-cream-200 rounded-lg p-6 max-w-md text-center">
           <Clock className="h-8 w-8 text-gold-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-olive-800 mb-1">Solicitud Pendiente</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-1">Pending Request</h2>
           <p className="text-olive-500 text-sm mb-4">
-            Tu solicitud de rol esta pendiente de aprobacion. La autoridad revisara y validara tu solicitud pronto.
+            Your role request is pending approval. The authority will review and validate your request soon.
           </p>
           <p className="text-xs text-olive-400">
-            Podras acceder al panel una vez que tu rol sea aprobado.
+            You will be able to access the dashboard once your role is approved.
           </p>
         </div>
       </div>
@@ -135,12 +135,12 @@ export default function RegisterRolePage() {
       <div className="min-h-screen flex items-center justify-center bg-cream-50 p-4">
         <div className="bg-white border border-cream-200 rounded-lg p-6 max-w-md text-center">
           <Sparkles className="h-8 w-8 text-gold-500 mx-auto mb-3" />
-          <h2 className="text-lg font-semibold text-olive-800 mb-1">Solicitud Enviada</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-1">Request Sent</h2>
           <p className="text-olive-500 text-sm mb-4">
-            Tu solicitud ha sido enviada correctamente. La autoridad la revisara pronto.
+            Your request has been sent successfully. The authority will review it soon.
           </p>
           <p className="text-xs text-olive-400">
-            Redirigiendo al panel...
+            Redirecting to dashboard...
           </p>
         </div>
       </div>
@@ -152,9 +152,9 @@ export default function RegisterRolePage() {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-8">
           <Leaf className="h-8 w-8 text-olive-500 mx-auto mb-3" />
-          <h1 className="text-2xl font-semibold text-olive-800 mb-2">Elige tu Rol</h1>
+          <h1 className="text-2xl font-semibold text-olive-800 mb-2">Choose Your Role</h1>
           <p className="text-sm text-olive-500 max-w-2xl mx-auto">
-            Selecciona tu posicion en la cadena de trazabilidad de aceitunas envasadas.
+            Select your position in the packaged olive traceability chain.
           </p>
         </div>
 
@@ -188,7 +188,7 @@ export default function RegisterRolePage() {
                 </div>
                 <div className="mt-3 pt-3 border-t border-cream-200">
                   <p className="text-sm font-medium text-olive-600">
-                    {isSubmitting ? "Enviando..." : "Seleccionar Rol"}
+                    {isSubmitting ? "Sending..." : "Select Role"}
                   </p>
                 </div>
               </button>
@@ -197,34 +197,34 @@ export default function RegisterRolePage() {
         </div>
 
         <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
-          <h2 className="text-lg font-semibold text-olive-800 mb-4 text-center">Cadena de Trazabilidad</h2>
+          <h2 className="text-lg font-semibold text-olive-800 mb-4 text-center">Traceability Chain</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="text-center">
               <Leaf className="h-7 w-7 mx-auto mb-2 text-olive-500" />
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Agricultor</h3>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Producer</h3>
               <p className="text-olive-500 text-xs">
-                Cultiva y cosecha las aceitunas
+                Grows and harvests the olives
               </p>
             </div>
             <div className="text-center">
               <Factory className="h-7 w-7 mx-auto mb-2 text-olive-500" />
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Envasadora</h3>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Factory</h3>
               <p className="text-olive-500 text-xs">
-                Procesa, certifica y envasa
+                Processes, certifies and packages
               </p>
             </div>
             <div className="text-center">
               <Truck className="h-7 w-7 mx-auto mb-2 text-olive-500" />
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Distribuidor</h3>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Retailer</h3>
               <p className="text-olive-500 text-xs">
-                Distribuye el producto final
+                Distributes the final product
               </p>
             </div>
             <div className="text-center">
               <ShoppingCart className="h-7 w-7 mx-auto mb-2 text-olive-500" />
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">Cliente</h3>
+              <h3 className="text-sm font-semibold text-olive-800 mb-1">Consumer</h3>
               <p className="text-olive-500 text-xs">
-                Verifica la trazabilidad
+                Verifies traceability
               </p>
             </div>
           </div>

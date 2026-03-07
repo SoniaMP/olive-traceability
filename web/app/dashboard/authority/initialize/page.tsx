@@ -38,7 +38,7 @@ export default function InitializeAuthorityPage() {
           <Shield className="h-8 w-8 mb-4 text-olive-500" />
           <h1 className="text-2xl font-semibold mb-4">Initialize Program</h1>
           <p className="text-xl text-olive-500">
-            Set up the Solana Trazabilidad program. This critical step can only be done once.
+            Set up the Solana Traceability program. This critical step can only be done once.
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function InitializeAuthorityPage() {
               <div>
                 <h3 className="text-base font-semibold text-olive-800 mb-2">Program Initialized Successfully!</h3>
                 <p className="text-olive-600 font-medium mb-4">
-                  The Solana Trazabilidad program is now ready to use. You can now validate user roles.
+                  The Solana Traceability program is now ready to use. You can now validate user roles.
                 </p>
               </div>
             </div>
