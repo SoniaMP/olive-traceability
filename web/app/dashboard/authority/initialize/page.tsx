@@ -33,13 +33,12 @@ export default function InitializeAuthorityPage() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Shield className="h-8 w-8 mb-4 text-olive-500" />
-          <h1 className="text-2xl font-semibold mb-4">Initialize Program</h1>
-          <p className="text-xl text-olive-500">
-            Set up the Solana Traceability program. This critical step can only be done once.
-          </p>
+      <div className="border-b border-cream-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Shield className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Initialize Program</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Set up the Solana Traceability program. This critical step can only be done once.</p>
         </div>
       </div>
 

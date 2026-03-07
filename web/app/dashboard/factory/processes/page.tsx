@@ -24,26 +24,46 @@ export default function ProcessesPage() {
   const [selectedMint, setSelectedMint] = useState<PublicKey | undefined>();
   const [isClient, setIsClient] = useState(false);
 
-  useEffect(() => { setIsClient(true); }, []);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
     if (!roleLoading && role && role !== "factory") router.push("/dashboard");
   }, [role, roleLoading, router]);
 
   const handleSubmit = async (data: {
-    tokenMint: PublicKey; processType: string; location: string;
-    inputQuantity: bigint; outputQuantity: bigint; metadata: string;
+    tokenMint: PublicKey;
+    processType: string;
+    location: string;
+    inputQuantity: bigint;
+    outputQuantity: bigint;
+    metadata: string;
   }) => {
     if (!publicKey || !program) return;
     setIsSubmitting(true);
     try {
       const tokenAccount = await program.account.traceToken.fetch(
-        PublicKey.findProgramAddressSync([Buffer.from("trace_token"), data.tokenMint.toBuffer()], program.programId)[0]
+        PublicKey.findProgramAddressSync(
+          [Buffer.from("trace_token"), data.tokenMint.toBuffer()],
+          program.programId,
+        )[0],
       );
-      await recordProcess(program, publicKey, data.tokenMint, tokenAccount.processCount,
-        data.processType, data.location, data.inputQuantity, data.outputQuantity, data.metadata);
+      await recordProcess(
+        program,
+        publicKey,
+        data.tokenMint,
+        tokenAccount.processCount,
+        data.processType,
+        data.location,
+        data.inputQuantity,
+        data.outputQuantity,
+        data.metadata,
+      );
       await refetch();
-    } finally { setIsSubmitting(false); }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isClient || roleLoading || tokensLoading) {
@@ -57,35 +77,54 @@ export default function ProcessesPage() {
     );
   }
 
-  const tokenOptions = tokens.map((t) => ({ mint: t.mint, metadata: t.metadata }));
+  const tokenOptions = tokens.map((t) => ({
+    mint: t.mint,
+    metadata: t.metadata,
+  }));
   const filteredProcesses = selectedMint
-    ? processes.filter((p) => p.tokenMint.toString() === selectedMint.toString()) : processes;
+    ? processes.filter(
+        (p) => p.tokenMint.toString() === selectedMint.toString(),
+      )
+    : processes;
 
   return (
     <div>
-      <div className="bg-gradient-to-r from-olive-700 to-olive-800 text-white py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <ClipboardList className="h-7 w-7 mb-3 text-olive-500" />
-          <h1 className="text-xl font-semibold mb-2">Industrial Processes</h1>
-          <p className="text-lg text-olive-500">Register each stage of the olive packaging process.</p>
+      <div className="border-b border-cream-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <ClipboardList className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Industrial Processes</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Register each stage of the olive packaging process.</p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <ProcessForm onSubmit={handleSubmit} tokens={tokenOptions} isSubmitting={isSubmitting} />
+            <ProcessForm
+              onSubmit={handleSubmit}
+              tokens={tokenOptions}
+              isSubmitting={isSubmitting}
+            />
           </div>
           <div className="lg:col-span-2">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-semibold text-olive-800">Registered Processes ({filteredProcesses.length})</h3>
+              <h3 className="text-sm font-semibold text-olive-800">
+                Registered Processes ({filteredProcesses.length})
+              </h3>
               <select
-                onChange={(e) => setSelectedMint(e.target.value ? new PublicKey(e.target.value) : undefined)}
+                onChange={(e) =>
+                  setSelectedMint(
+                    e.target.value ? new PublicKey(e.target.value) : undefined,
+                  )
+                }
                 className="border border-cream-200 rounded-lg px-3 py-1 text-sm focus:ring-2 focus:ring-olive-400"
               >
                 <option value="">All tokens</option>
                 {tokenOptions.map((t) => (
-                  <option key={t.mint.toString()} value={t.mint.toString()}>{t.metadata.slice(0, 20)}</option>
+                  <option key={t.mint.toString()} value={t.mint.toString()}>
+                    {t.metadata.slice(0, 20)}
+                  </option>
                 ))}
               </select>
             </div>
@@ -98,7 +137,9 @@ export default function ProcessesPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {filteredProcesses.map((process, idx) => <ProcessCard key={idx} process={process} />)}
+                {filteredProcesses.map((process, idx) => (
+                  <ProcessCard key={idx} process={process} />
+                ))}
               </div>
             )}
           </div>

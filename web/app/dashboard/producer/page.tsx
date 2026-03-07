@@ -56,21 +56,12 @@ export default function ProducerDashboard() {
 
   return (
     <div>
-      <div className="bg-gradient-to-br from-olive-50 to-cream-100 border-b border-cream-200 px-4 py-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3">
-            <div className="bg-olive-100 rounded-xl p-2.5">
-              <Sprout className="h-6 w-6 text-olive-600" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold text-olive-800">
-                Producer Dashboard
-              </h1>
-              <p className="text-sm text-olive-500">
-                Create and manage product tokens in the supply chain.
-              </p>
-            </div>
-          </div>
+      <div className="border-b border-cream-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Sprout className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Producer Dashboard</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Create and manage product tokens in the supply chain.</p>
         </div>
       </div>
 

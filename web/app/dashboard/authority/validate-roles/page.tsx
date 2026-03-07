@@ -67,23 +67,20 @@ export default function ValidateRolesPage() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <CheckCircle className="h-8 w-8 mb-4 text-olive-500" />
-              <h1 className="text-2xl font-semibold mb-4">Validate Roles</h1>
-              <p className="text-xl text-olive-500">Review and approve user role requests to grant network access</p>
-            </div>
-            <button
-              onClick={handleRefresh}
-              disabled={loading}
-              className="bg-white text-olive-800 font-medium py-3 px-6 rounded-lg hover:border-olive-300 transition disabled:opacity-50 flex items-center gap-2"
-            >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-              {loading ? "Loading..." : "Refresh"}
-            </button>
-          </div>
+      <div className="border-b border-cream-200 px-4 py-3 mb-8">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <CheckCircle className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Validate Roles</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline flex-1">Review and approve user role requests</p>
+          <button
+            onClick={handleRefresh}
+            disabled={loading}
+            className="bg-olive-600 text-white text-sm font-medium py-1.5 px-4 rounded-lg hover:bg-olive-700 transition disabled:opacity-50 flex items-center gap-1.5 whitespace-nowrap ml-auto"
+          >
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            Refresh
+          </button>
         </div>
       </div>
 

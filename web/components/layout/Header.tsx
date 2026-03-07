@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useRole } from "@/lib/hooks/useRole";
 import { formatRole } from "@/lib/utils/format";
+import { Leaf } from "lucide-react";
 
 const WalletMultiButton = dynamic(
   () =>
@@ -39,9 +40,12 @@ export function Header() {
     <header className="bg-gradient-to-r from-olive-700 via-olive-600 to-olive-700 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-olive-50">
-            Olive Traceability
-          </h1>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-semibold text-olive-50">
+              <Leaf className="inline h-6 w-6 mr-2 text-olive-50" />
+              Olive Traceability
+            </h1>
+          </div>
           {role && (
             <span
               className={`px-3 py-1 rounded-full text-sm font-semibold ${getRoleColor(role)}`}

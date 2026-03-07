@@ -48,19 +48,12 @@ export default function ConsumerDashboard() {
 
   return (
     <div>
-      <div className="bg-gradient-to-br from-olive-50 to-cream-100 border-b border-cream-200 py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3">
-            <div className="bg-olive-100 rounded-xl p-2.5">
-              <Users className="h-6 w-6 text-olive-600" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-semibold text-olive-800">Consumer Dashboard</h1>
-              <p className="text-sm text-olive-500">
-                Verify product authenticity and trace the complete journey from producer to your hands.
-              </p>
-            </div>
-          </div>
+      <div className="border-b border-cream-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Users className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Consumer Dashboard</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Verify product authenticity and trace the complete journey.</p>
         </div>
       </div>
 

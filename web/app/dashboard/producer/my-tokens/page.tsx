@@ -72,21 +72,18 @@ export default function MyTokensPage() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between">
-            <div>
-              <Package className="h-7 w-7 mb-3 text-olive-500" />
-              <h1 className="text-xl font-semibold mb-2">My Tokens</h1>
-              <p className="text-olive-500">Manage all your created product tokens</p>
-            </div>
-            <button
-              onClick={() => router.push("/dashboard/producer/create-token")}
-              className="bg-white text-olive-800 font-medium py-3 px-6 rounded-lg hover:border-olive-300 transition flex items-center gap-2 whitespace-nowrap"
-            >
-              <span className="text-2xl">+</span> Create Token
-            </button>
-          </div>
+      <div className="border-b border-cream-200 px-4 py-3 mb-8">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Package className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">My Tokens</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline flex-1">Manage all your created product tokens</p>
+          <button
+            onClick={() => router.push("/dashboard/producer/create-token")}
+            className="bg-olive-600 text-white text-sm font-medium py-1.5 px-4 rounded-lg hover:bg-olive-700 transition flex items-center gap-1.5 whitespace-nowrap ml-auto"
+          >
+            + Create Token
+          </button>
         </div>
       </div>
 

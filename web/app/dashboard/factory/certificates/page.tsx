@@ -24,26 +24,45 @@ export default function CertificatesPage() {
   const [selectedMint, setSelectedMint] = useState<PublicKey | undefined>();
   const [isClient, setIsClient] = useState(false);
 
-  useEffect(() => { setIsClient(true); }, []);
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   useEffect(() => {
-    if (!roleLoading && role && role !== "factory" && !isAuthority) router.push("/dashboard");
+    if (!roleLoading && role && role !== "factory" && !isAuthority)
+      router.push("/dashboard");
   }, [role, roleLoading, isAuthority, router]);
 
   const handleSubmit = async (data: {
-    tokenMint: PublicKey; certType: string; issuerName: string;
-    documentHash: string; expiryDate: number;
+    tokenMint: PublicKey;
+    certType: string;
+    issuerName: string;
+    documentHash: string;
+    expiryDate: number;
   }) => {
     if (!publicKey || !program) return;
     setIsSubmitting(true);
     try {
       const tokenAccount = await program.account.traceToken.fetch(
-        PublicKey.findProgramAddressSync([Buffer.from("trace_token"), data.tokenMint.toBuffer()], program.programId)[0]
+        PublicKey.findProgramAddressSync(
+          [Buffer.from("trace_token"), data.tokenMint.toBuffer()],
+          program.programId,
+        )[0],
       );
-      await issueCertificate(program, publicKey, data.tokenMint, tokenAccount.certificateCount,
-        data.certType, data.issuerName, data.documentHash, data.expiryDate);
+      await issueCertificate(
+        program,
+        publicKey,
+        data.tokenMint,
+        tokenAccount.certificateCount,
+        data.certType,
+        data.issuerName,
+        data.documentHash,
+        data.expiryDate,
+      );
       await refetch();
-    } finally { setIsSubmitting(false); }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleRevoke = async (certPda: string) => {
@@ -52,7 +71,9 @@ export default function CertificatesPage() {
     try {
       await revokeCertificate(program, publicKey, new PublicKey(certPda));
       await refetch();
-    } finally { setIsSubmitting(false); }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!isClient || roleLoading || tokensLoading) {
@@ -66,35 +87,54 @@ export default function CertificatesPage() {
     );
   }
 
-  const tokenOptions = tokens.map((t) => ({ mint: t.mint, metadata: t.metadata }));
+  const tokenOptions = tokens.map((t) => ({
+    mint: t.mint,
+    metadata: t.metadata,
+  }));
   const filteredCerts = selectedMint
-    ? certificates.filter((c) => c.tokenMint.toString() === selectedMint.toString()) : certificates;
+    ? certificates.filter(
+        (c) => c.tokenMint.toString() === selectedMint.toString(),
+      )
+    : certificates;
 
   return (
     <div>
-      <div className="bg-gradient-to-r from-olive-700 to-olive-800 text-white py-8 px-4">
-        <div className="max-w-7xl mx-auto">
-          <Award className="h-7 w-7 mb-3 text-olive-500" />
-          <h1 className="text-xl font-semibold mb-2">Certificates</h1>
-          <p className="text-lg text-olive-500">Issue and manage quality, origin and regulatory certificates.</p>
+      <div className="border-b border-cream-200 px-4 py-3">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Award className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Certificates</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Issue and manage quality, origin and regulatory certificates.</p>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
-            <CertificateForm onSubmit={handleSubmit} tokens={tokenOptions} isSubmitting={isSubmitting} />
+            <CertificateForm
+              onSubmit={handleSubmit}
+              tokens={tokenOptions}
+              isSubmitting={isSubmitting}
+            />
           </div>
           <div className="lg:col-span-2">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-sm font-semibold text-olive-800">Certificates ({filteredCerts.length})</h3>
+              <h3 className="text-sm font-semibold text-olive-800">
+                Certificates ({filteredCerts.length})
+              </h3>
               <select
-                onChange={(e) => setSelectedMint(e.target.value ? new PublicKey(e.target.value) : undefined)}
+                onChange={(e) =>
+                  setSelectedMint(
+                    e.target.value ? new PublicKey(e.target.value) : undefined,
+                  )
+                }
                 className="border border-cream-200 rounded-lg px-3 py-1 text-sm focus:ring-2 focus:ring-olive-400"
               >
                 <option value="">All tokens</option>
                 {tokenOptions.map((t) => (
-                  <option key={t.mint.toString()} value={t.mint.toString()}>{t.metadata.slice(0, 20)}</option>
+                  <option key={t.mint.toString()} value={t.mint.toString()}>
+                    {t.metadata.slice(0, 20)}
+                  </option>
                 ))}
               </select>
             </div>
@@ -108,7 +148,12 @@ export default function CertificatesPage() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {filteredCerts.map((cert, idx) => (
-                  <CertificateCard key={idx} certificate={cert} isAuthority={isAuthority} onRevoke={handleRevoke} />
+                  <CertificateCard
+                    key={idx}
+                    certificate={cert}
+                    isAuthority={isAuthority}
+                    onRevoke={handleRevoke}
+                  />
                 ))}
               </div>
             )}

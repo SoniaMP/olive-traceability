@@ -18,6 +18,7 @@ import {
   CheckCircle,
   Settings,
   Award,
+  LayoutDashboard,
   Loader2,
   User,
 } from "lucide-react";
@@ -85,9 +86,9 @@ export function Sidebar() {
   } else if (isAuthority) {
     navItems = [
       {
-        label: "Initialize",
+        label: "Dashboard",
         href: "/dashboard/authority/initialize",
-        icon: Rocket,
+        icon: LayoutDashboard,
       },
       {
         label: "Validate Roles",
@@ -97,6 +98,11 @@ export function Sidebar() {
     ];
   } else if (role === "producer") {
     navItems = [
+      {
+        label: "Dashboard",
+        href: "/dashboard/producer",
+        icon: LayoutDashboard,
+      },
       {
         label: "Create Batch",
         href: "/dashboard/producer/create-token",
@@ -115,6 +121,11 @@ export function Sidebar() {
     ];
   } else if (role === "factory") {
     navItems = [
+      {
+        label: "Dashboard",
+        href: "/dashboard/factory",
+        icon: LayoutDashboard,
+      },
       {
         label: "Create Product",
         href: "/dashboard/factory/create-token",
@@ -144,6 +155,11 @@ export function Sidebar() {
   } else if (role === "retailer") {
     navItems = [
       {
+        label: "Dashboard",
+        href: "/dashboard/retailer",
+        icon: LayoutDashboard,
+      },
+      {
         label: "My Inventory",
         href: "/dashboard/retailer/my-tokens",
         icon: Package,
@@ -156,6 +172,11 @@ export function Sidebar() {
     ];
   } else if (role === "consumer") {
     navItems = [
+      {
+        label: "Dashboard",
+        href: "/dashboard/consumer",
+        icon: LayoutDashboard,
+      },
       {
         label: "My Products",
         href: "/dashboard/consumer/my-tokens",

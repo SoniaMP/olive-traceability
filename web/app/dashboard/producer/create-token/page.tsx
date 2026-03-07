@@ -48,13 +48,12 @@ export default function CreateTokenPage() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4 mb-8">
-        <div className="max-w-7xl mx-auto">
-          <Package className="h-7 w-7 mb-4 text-olive-500" />
-          <h1 className="text-xl font-semibold mb-2">Create New Token</h1>
-          <p className="text-olive-500">
-            Create a new product token to start tracking in the supply chain
-          </p>
+      <div className="border-b border-cream-200 px-4 py-3 mb-8">
+        <div className="max-w-7xl mx-auto flex items-center gap-2.5">
+          <Package className="h-5 w-5 text-olive-500" />
+          <h1 className="text-base font-semibold text-olive-800">Create New Token</h1>
+          <span className="text-sm text-olive-400 hidden sm:inline">&middot;</span>
+          <p className="text-sm text-olive-400 hidden sm:inline">Create a new product token to start tracking in the supply chain</p>
         </div>
       </div>
 
