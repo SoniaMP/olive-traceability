@@ -62,7 +62,7 @@ export function Sidebar() {
 
   if (loading) {
     return (
-      <aside className="w-60 bg-white/80 border-r border-cream-200 min-h-screen flex flex-col">
+      <aside className="w-60 bg-white border-r border-cream-200 shadow-sm min-h-screen flex flex-col">
         <div className="p-5 border-b border-cream-200">
           <Loader2 className="h-6 w-6 text-olive-500 animate-spin mb-2" />
           <div className="text-sm text-olive-500 font-semibold">Loading...</div>
@@ -172,10 +172,12 @@ export function Sidebar() {
   const RoleIcon = getRoleIcon(role);
 
   return (
-    <aside className="w-60 bg-olive-50 border-r border-cream-200 min-h-screen flex flex-col">
-      <div className="px-5 pt-5 flex items-center mb-1">
-        <RoleIcon className="h-8 w-8 mb-2 text-olive-500" />
-        <h2 className="text-lg font-semibold text-olive-800 mb-0.5">
+    <aside className="w-60 bg-white border-r border-cream-200 shadow-sm min-h-screen flex flex-col">
+      <div className="px-5 pt-5 pb-4 flex items-center gap-3 border-b border-cream-200">
+        <div className="bg-olive-100 rounded-lg p-2">
+          <RoleIcon className="h-5 w-5 text-olive-600" />
+        </div>
+        <h2 className="text-base font-semibold text-olive-800">
           {getRoleLabel(role)}
         </h2>
       </div>
@@ -188,10 +190,10 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={clsx(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition text-sm",
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg font-medium transition-all duration-200 text-sm relative",
                 pathname === item.href
-                  ? "bg-olive-100 text-olive-700"
-                  : "text-olive-600 hover:bg-cream-100 hover:text-olive-800",
+                  ? "bg-olive-50 text-olive-700 shadow-sm border-l-3 border-olive-500 pl-2.5"
+                  : "text-olive-500 hover:bg-cream-50 hover:text-olive-700",
               )}
             >
               <Icon className="h-4 w-4" />

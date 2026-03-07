@@ -46,9 +46,11 @@ export default function Home() {
       </header>
 
       <main>
-        <section className="bg-olive-50 py-16">
+        <section className="bg-gradient-to-br from-olive-50 via-cream-50 to-olive-100 py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <Leaf className="h-12 w-12 mx-auto mb-6 text-olive-500" />
+            <div className="bg-olive-100 rounded-2xl p-4 w-fit mx-auto mb-6">
+              <Leaf className="h-10 w-10 text-olive-600" />
+            </div>
             <h2 className="text-4xl md:text-5xl font-bold text-olive-800 mb-4 leading-tight">
               Packaged Olive
               <br />
@@ -63,7 +65,7 @@ export default function Home() {
             {publicKey ? (
               <Link
                 href="/dashboard"
-                className="inline-block bg-olive-600 text-white font-medium py-3 px-10 rounded-lg hover:bg-olive-700 transition text-base"
+                className="inline-block bg-olive-600 text-white font-medium py-3 px-10 rounded-xl hover:bg-olive-700 shadow-md hover:shadow-lg transition-all duration-200 text-base"
               >
                 Go to Dashboard {role && `(${formatRole(role)})`}
               </Link>
@@ -81,7 +83,7 @@ export default function Home() {
               Traceability Chain
             </h3>
             <div className="flex gap-4 items-center justify-center min-w-max md:min-w-full px-4">
-              <div className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition w-56 flex-shrink-0">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover w-56 flex-shrink-0">
                 <Leaf className="h-8 w-8 text-olive-500 mx-auto mb-2" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-1 text-center">
                   Producer
@@ -104,7 +106,7 @@ export default function Home() {
 
               <ArrowRight className="h-6 w-6 text-olive-300 flex-shrink-0" />
 
-              <div className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition w-56 flex-shrink-0">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover w-56 flex-shrink-0">
                 <Factory className="h-8 w-8 text-olive-500 mx-auto mb-2" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-1 text-center">
                   Factory
@@ -127,7 +129,7 @@ export default function Home() {
 
               <ArrowRight className="h-6 w-6 text-olive-300 flex-shrink-0" />
 
-              <div className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition w-56 flex-shrink-0">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover w-56 flex-shrink-0">
                 <Truck className="h-8 w-8 text-olive-500 mx-auto mb-2" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-1 text-center">
                   Retailer
@@ -150,7 +152,7 @@ export default function Home() {
 
               <ArrowRight className="h-6 w-6 text-olive-300 flex-shrink-0" />
 
-              <div className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition w-56 flex-shrink-0">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover w-56 flex-shrink-0">
                 <ShoppingCart className="h-8 w-8 text-olive-500 mx-auto mb-2" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-1 text-center">
                   Consumer
@@ -180,7 +182,7 @@ export default function Home() {
               Blockchain Traceability
             </h3>
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-white border border-cream-200 rounded-lg p-6">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-6 card-hover">
                 <Shield className="h-8 w-8 text-olive-500 mb-3" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-2">
                   100% Transparent
@@ -191,7 +193,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="bg-white border border-cream-200 rounded-lg p-6">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-6 card-hover">
                 <ClipboardList className="h-8 w-8 text-olive-500 mb-3" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-2">
                   Certified Processes
@@ -202,7 +204,7 @@ export default function Home() {
                 </p>
               </div>
 
-              <div className="bg-white border border-cream-200 rounded-lg p-6">
+              <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-6 card-hover">
                 <Zap className="h-8 w-8 text-gold-500 mb-3" />
                 <h4 className="text-lg font-semibold text-olive-800 mb-2">
                   Fast and Secure
@@ -217,7 +219,7 @@ export default function Home() {
         </section>
 
         <section className="bg-olive-100 py-14 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-4xl mx-auto text-center border border-olive-200 rounded-lg p-10 bg-white">
+          <div className="max-w-4xl mx-auto text-center border border-olive-200 rounded-2xl p-10 bg-white shadow-sm">
             <h3 className="text-2xl font-semibold text-olive-800 mb-4">
               From the Grove to Your Table
             </h3>
@@ -232,7 +234,7 @@ export default function Home() {
             ) : (
               <Link
                 href="/dashboard"
-                className="inline-block bg-olive-600 text-white font-medium py-3 px-10 rounded-lg hover:bg-olive-700 transition"
+                className="inline-block bg-olive-600 text-white font-medium py-3 px-10 rounded-xl hover:bg-olive-700 shadow-md hover:shadow-lg transition-all duration-200"
               >
                 Go to Dashboard
               </Link>

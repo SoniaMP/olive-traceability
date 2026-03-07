@@ -172,7 +172,7 @@ export default function RegisterRolePage() {
                 key={role.value}
                 onClick={() => handleSubmit(role.value)}
                 disabled={isSubmitting}
-                className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition disabled:opacity-50 disabled:cursor-not-allowed text-left w-full"
+                className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover disabled:opacity-50 disabled:cursor-not-allowed text-left w-full"
               >
                 <Icon className="h-7 w-7 text-olive-500 mb-3" />
                 <h3 className="text-base font-semibold text-olive-800 mb-1">{role.label}</h3>
@@ -196,7 +196,7 @@ export default function RegisterRolePage() {
           })}
         </div>
 
-        <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
+        <div className="bg-gradient-to-br from-olive-50 to-cream-50 border border-olive-100 rounded-xl p-8">
           <h2 className="text-lg font-semibold text-olive-800 mb-4 text-center">Traceability Chain</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             <div className="text-center">

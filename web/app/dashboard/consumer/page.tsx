@@ -48,13 +48,19 @@ export default function ConsumerDashboard() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 py-8 px-4">
+      <div className="bg-gradient-to-br from-olive-50 to-cream-100 border-b border-cream-200 py-8 px-4">
         <div className="max-w-7xl mx-auto">
-          <Users className="h-8 w-8 mb-2 text-olive-500" />
-          <h1 className="text-2xl font-semibold text-olive-800 mb-1">Consumer Dashboard</h1>
-          <p className="text-sm text-olive-500 max-w-2xl">
-            Verify product authenticity and trace the complete journey from producer to your hands.
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="bg-olive-100 rounded-xl p-2.5">
+              <Users className="h-6 w-6 text-olive-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-olive-800">Consumer Dashboard</h1>
+              <p className="text-sm text-olive-500">
+                Verify product authenticity and trace the complete journey from producer to your hands.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -62,17 +68,17 @@ export default function ConsumerDashboard() {
         <div className="mb-10">
           <h2 className="text-lg font-semibold text-olive-800 mb-4">Quick Stats</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Verified Products</p>
               <p className="text-2xl font-semibold text-olive-800">{balances.length}</p>
               <p className="text-xs text-olive-400 mt-1">With full traceability</p>
             </div>
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Trust Score</p>
               <p className="text-2xl font-semibold text-olive-800">100%</p>
               <p className="text-xs text-olive-400 mt-1">Fully transparent</p>
             </div>
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Network Status</p>
               <p className="text-2xl font-semibold text-olive-800">&#10003;</p>
               <p className="text-xs text-olive-400 mt-1">Connected and verified</p>
@@ -85,7 +91,7 @@ export default function ConsumerDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <Package className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">My Products</h3>
@@ -95,7 +101,7 @@ export default function ConsumerDashboard() {
 
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <CheckCircle className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">Verify Authenticity</h3>
@@ -105,7 +111,7 @@ export default function ConsumerDashboard() {
 
             <button
               onClick={() => router.push("/dashboard/consumer/my-tokens")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <Map className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">Trace Journey</h3>
@@ -115,7 +121,7 @@ export default function ConsumerDashboard() {
 
             <button
               onClick={() => router.push("/")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <BookOpen className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">Learn More</h3>
@@ -125,7 +131,7 @@ export default function ConsumerDashboard() {
           </div>
         </div>
 
-        <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
+        <div className="bg-gradient-to-br from-olive-50 to-cream-50 border border-olive-100 rounded-xl p-8">
           <h2 className="text-lg font-semibold text-olive-800 mb-4">Getting Started Guide</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>

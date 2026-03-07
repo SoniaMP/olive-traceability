@@ -28,7 +28,7 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
     : "Unknown";
 
   return (
-    <div className="bg-white border border-cream-200 rounded-lg p-5">
+    <div className="bg-white border border-cream-200 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 p-5">
       <div className="flex justify-between items-start mb-3">
         <div>
           <h3 className="text-base font-semibold text-olive-800">{token.metadata}</h3>
@@ -86,7 +86,7 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
       {onTransfer && (
         <button
           onClick={() => onTransfer(token)}
-          className="mt-3 w-full bg-olive-600 hover:bg-olive-700 text-white font-medium py-2 rounded-lg transition text-sm"
+          className="mt-3 w-full bg-olive-600 hover:bg-olive-700 text-white font-medium py-2 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 text-sm"
         >
           Transfer
         </button>

@@ -56,17 +56,21 @@ export default function ProducerDashboard() {
 
   return (
     <div>
-      <div className="bg-olive-50 border-b border-cream-200 px-4 py-8">
+      <div className="bg-gradient-to-br from-olive-50 to-cream-100 border-b border-cream-200 px-4 py-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 ">
-            <Sprout className="h-8 w-8 mb-2 text-olive-500" />
-            <h1 className="text-2xl font-semibold text-olive-800 mb-1">
-              Producer Dashboard
-            </h1>
+          <div className="flex items-center gap-3">
+            <div className="bg-olive-100 rounded-xl p-2.5">
+              <Sprout className="h-6 w-6 text-olive-600" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-semibold text-olive-800">
+                Producer Dashboard
+              </h1>
+              <p className="text-sm text-olive-500">
+                Create and manage product tokens in the supply chain.
+              </p>
+            </div>
           </div>
-          <p className="text-sm text-olive-500 max-w-2xl">
-            Create and manage product tokens in the supply chain.
-          </p>
         </div>
       </div>
 
@@ -76,7 +80,7 @@ export default function ProducerDashboard() {
             Quick Stats
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Tokens Created</p>
               <p className="text-2xl font-semibold text-olive-800">
                 {balances.length}
@@ -85,14 +89,14 @@ export default function ProducerDashboard() {
                 Active product tokens
               </p>
             </div>
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Ready to Create</p>
               <p className="text-2xl font-semibold text-olive-800">&infin;</p>
               <p className="text-xs text-olive-400 mt-1">
                 Unlimited product tokens
               </p>
             </div>
-            <div className="bg-white border border-cream-200 rounded-lg p-4 hover:border-olive-300 transition">
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
               <p className="text-xs text-olive-400 mb-1">Network Status</p>
               <p className="text-2xl font-semibold text-olive-800">&#10003;</p>
               <p className="text-xs text-olive-400 mt-1">
@@ -109,7 +113,7 @@ export default function ProducerDashboard() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <button
               onClick={() => router.push("/dashboard/producer/create-token")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <Package className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">
@@ -126,7 +130,7 @@ export default function ProducerDashboard() {
 
             <button
               onClick={() => router.push("/dashboard/producer/my-tokens")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <ClipboardList className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">
@@ -142,7 +146,7 @@ export default function ProducerDashboard() {
 
             <button
               onClick={() => router.push("/dashboard/producer/transfers")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <ArrowLeftRight className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">
@@ -158,7 +162,7 @@ export default function ProducerDashboard() {
 
             <button
               onClick={() => router.push("/")}
-              className="bg-white border border-cream-200 rounded-lg p-5 hover:border-olive-300 transition text-left w-full group"
+              className="bg-white border border-cream-200 rounded-xl shadow-sm p-5 card-hover text-left w-full group"
             >
               <BookOpen className="h-7 w-7 text-olive-500 mb-2 group-hover:scale-105 transition" />
               <h3 className="text-base font-semibold text-olive-800 mb-1">
@@ -174,7 +178,7 @@ export default function ProducerDashboard() {
           </div>
         </div>
 
-        <div className="bg-olive-50 border border-olive-100 rounded-lg p-8">
+        <div className="bg-gradient-to-br from-olive-50 to-cream-50 border border-olive-100 rounded-xl p-8">
           <h2 className="text-lg font-semibold text-olive-800 mb-4">
             Getting Started Guide
           </h2>

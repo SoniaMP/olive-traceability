@@ -9,7 +9,7 @@ interface ProcessCardProps {
 
 export function ProcessCard({ process }: ProcessCardProps) {
   return (
-    <div className="bg-white border border-cream-200 rounded-lg p-4 hover:shadow-md hover:border-olive-400 transition">
+    <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow duration-200">
       <div className="flex justify-between items-start mb-3">
         <span className="bg-olive-700 text-white px-3 py-1 rounded-full text-xs font-bold">
           {process.processType}

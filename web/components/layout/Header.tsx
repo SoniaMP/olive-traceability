@@ -36,7 +36,7 @@ export function Header() {
   };
 
   return (
-    <header className="bg-olive-600 border-b border-cream-200">
+    <header className="bg-gradient-to-r from-olive-700 via-olive-600 to-olive-700 shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-semibold text-olive-50">
