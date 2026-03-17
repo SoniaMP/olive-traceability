@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useCachedRole } from "@/lib/context/RoleProvider";
 import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
+import { useTokens } from "@/lib/hooks/useTokens";
+import { GettingStartedGuide } from "@/components/common/GettingStartedGuide";
 import {
   Loader2,
   Link2,
@@ -15,11 +17,18 @@ import {
   BookOpen,
 } from "lucide-react";
 
+const GUIDE_STEPS = [
+  { title: "Create Your First Token", description: "Click \"Create Token\" above to initialize your first product token with metadata." },
+  { title: "Initiate Transfers", description: "Send your tokens to factories to begin the supply chain journey." },
+  { title: "Track Everything", description: "Monitor your tokens throughout the entire supply chain from farm to consumer." },
+];
+
 export default function ProducerDashboard() {
   const router = useRouter();
   const { publicKey } = useWallet();
   const { role, loading: roleLoading } = useCachedRole();
   const { balances, loading: balancesLoading } = useTokenBalances(publicKey!);
+  const { tokens, loading: tokensLoading } = useTokens(publicKey!);
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -32,7 +41,10 @@ export default function ProducerDashboard() {
     }
   }, [role, roleLoading, router]);
 
-  if (!isClient || roleLoading || balancesLoading) {
+  const activeBalances = balances.filter((b) => b.balance > BigInt(0));
+  const transferredCount = tokens.length - activeBalances.length;
+
+  if (!isClient || roleLoading || balancesLoading || tokensLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
@@ -72,26 +84,30 @@ export default function ProducerDashboard() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
-              <p className="text-xs text-olive-400 mb-1">Tokens Created</p>
+              <p className="text-xs text-olive-400 mb-1">In Inventory</p>
               <p className="text-2xl font-semibold text-olive-800">
-                {balances.length}
+                {activeBalances.length}
               </p>
               <p className="text-xs text-olive-400 mt-1">
-                Active product tokens
-              </p>
-            </div>
-            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
-              <p className="text-xs text-olive-400 mb-1">Ready to Create</p>
-              <p className="text-2xl font-semibold text-olive-800">&infin;</p>
-              <p className="text-xs text-olive-400 mt-1">
-                Unlimited product tokens
+                Tokens you currently hold
               </p>
             </div>
             <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
-              <p className="text-xs text-olive-400 mb-1">Network Status</p>
-              <p className="text-2xl font-semibold text-olive-800">&#10003;</p>
+              <p className="text-xs text-olive-400 mb-1">Total Created</p>
+              <p className="text-2xl font-semibold text-olive-800">
+                {tokens.length}
+              </p>
               <p className="text-xs text-olive-400 mt-1">
-                Connected and verified
+                All products in the supply chain
+              </p>
+            </div>
+            <div className="bg-white border border-cream-200 rounded-xl shadow-sm p-4 card-hover">
+              <p className="text-xs text-olive-400 mb-1">Transferred</p>
+              <p className="text-2xl font-semibold text-olive-800">
+                {transferredCount > 0 ? transferredCount : 0}
+              </p>
+              <p className="text-xs text-olive-400 mt-1">
+                Products sent downstream
               </p>
             </div>
           </div>
@@ -131,7 +147,7 @@ export default function ProducerDashboard() {
                 View all your created tokens and manage transfers.
               </p>
               <p className="text-xs font-medium text-olive-600">
-                View Tokens ({balances.length}) &rarr;
+                View Tokens ({activeBalances.length} in inventory, {tokens.length} total) &rarr;
               </p>
             </button>
 
@@ -169,48 +185,7 @@ export default function ProducerDashboard() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-olive-50 to-cream-50 border border-olive-100 rounded-xl p-8">
-          <h2 className="text-lg font-semibold text-olive-800 mb-4">
-            Getting Started Guide
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div>
-              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">
-                1
-              </div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">
-                Create Your First Token
-              </h3>
-              <p className="text-olive-500 text-xs">
-                Click &quot;Create Token&quot; above to initialize your first
-                product token with metadata.
-              </p>
-            </div>
-            <div>
-              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">
-                2
-              </div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">
-                Initiate Transfers
-              </h3>
-              <p className="text-olive-500 text-xs">
-                Send your tokens to factories to begin the supply chain journey.
-              </p>
-            </div>
-            <div>
-              <div className="bg-olive-200 text-olive-800 w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm mb-2">
-                3
-              </div>
-              <h3 className="text-sm font-semibold text-olive-800 mb-1">
-                Track Everything
-              </h3>
-              <p className="text-olive-500 text-xs">
-                Monitor your tokens throughout the entire supply chain from farm
-                to consumer.
-              </p>
-            </div>
-          </div>
-        </div>
+        <GettingStartedGuide steps={GUIDE_STEPS} />
       </div>
     </div>
   );

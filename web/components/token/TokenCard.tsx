@@ -1,15 +1,18 @@
 "use client";
 
 import { Token } from "@/lib/hooks/useTokens";
+import { TokenHolder } from "@/lib/hooks/useTokenHolders";
 import { formatAddress, formatRole, formatAmount } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
 
 interface TokenCardProps {
   token: Token;
+  currentHolders?: TokenHolder[];
+  rolesByWallet?: Map<string, string>;
   onTransfer?: (token: Token) => void;
 }
 
-export function TokenCard({ token, onTransfer }: TokenCardProps) {
+export function TokenCard({ token, currentHolders, rolesByWallet, onTransfer }: TokenCardProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "created":
@@ -76,6 +79,28 @@ export function TokenCard({ token, onTransfer }: TokenCardProps) {
               <div key={src.toString()}>{formatAddress(src.toString())}</div>
             ))}
           </div>
+        </div>
+      )}
+
+      {currentHolders && currentHolders.length > 0 && (
+        <div className="mb-3 p-2.5 bg-olive-50 rounded-md">
+          <p className="text-xs text-olive-400 mb-1">Current Holder{currentHolders.length > 1 ? "s" : ""}</p>
+          {currentHolders.map((holder) => {
+            const holderRole = rolesByWallet?.get(holder.owner.toString());
+            return (
+              <div key={holder.owner.toString()} className="flex justify-between items-center text-xs text-olive-600">
+                <span className="flex items-center gap-1.5">
+                  {holderRole && (
+                    <span className="font-medium text-olive-700">{formatRole(holderRole)}</span>
+                  )}
+                  <span className="bg-cream-100 text-olive-500 px-1.5 py-0.5 rounded-full text-[10px] font-mono">
+                    {formatAddress(holder.owner.toString())}
+                  </span>
+                </span>
+                <span>{formatAmount(holder.balance)}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
