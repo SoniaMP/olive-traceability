@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { useRole } from "@/lib/hooks/useRole";
+import { useCachedRole } from "@/lib/context/RoleProvider";
 import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
 import { Loader2, Link2, Users, Package, CheckCircle, Map, BookOpen } from "lucide-react";
 
 export default function ConsumerDashboard() {
   const router = useRouter();
   const { publicKey } = useWallet();
-  const { role, loading: roleLoading } = useRole();
+  const { role, loading: roleLoading } = useCachedRole();
   const { balances, loading: balancesLoading } = useTokenBalances(publicKey!);
   const [isClient, setIsClient] = useState(false);
 

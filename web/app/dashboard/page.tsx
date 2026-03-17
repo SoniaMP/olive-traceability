@@ -3,12 +3,12 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { useRole } from "@/lib/hooks/useRole";
+import { useCachedRole } from "@/lib/context/RoleProvider";
 
 export default function DashboardPage() {
   const router = useRouter();
   const { publicKey } = useWallet();
-  const { role, hasPendingRequest, isAuthority, loading } = useRole();
+  const { role, hasPendingRequest, isAuthority, loading } = useCachedRole();
 
   useEffect(() => {
     if (loading) return;

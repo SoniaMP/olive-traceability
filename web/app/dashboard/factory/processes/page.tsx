@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
-import { useRole } from "@/lib/hooks/useRole";
+import { useCachedRole } from "@/lib/context/RoleProvider";
 import { useTokens } from "@/lib/hooks/useTokens";
 import { useProcesses } from "@/lib/hooks/useProcesses";
 import { recordProcess } from "@/lib/solana/instructions";
@@ -17,7 +17,7 @@ export default function ProcessesPage() {
   const router = useRouter();
   const { publicKey } = useWallet();
   const { program } = useProgram();
-  const { role, loading: roleLoading } = useRole();
+  const { role, loading: roleLoading } = useCachedRole();
   const { tokens, loading: tokensLoading } = useTokens(publicKey!);
   const { processes, loading: processesLoading, refetch } = useProcesses();
   const [isSubmitting, setIsSubmitting] = useState(false);

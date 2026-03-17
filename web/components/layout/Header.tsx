@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useRole } from "@/lib/hooks/useRole";
+import { useCachedRole } from "@/lib/context/RoleProvider";
 import { formatRole } from "@/lib/utils/format";
 import { Leaf } from "lucide-react";
 
@@ -14,7 +14,7 @@ const WalletMultiButton = dynamic(
 );
 
 export function Header() {
-  const { role, hasPendingRequest } = useRole();
+  const { role, hasPendingRequest } = useCachedRole();
 
   const getRoleColor = (r: unknown) => {
     let roleStr = r;

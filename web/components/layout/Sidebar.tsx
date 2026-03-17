@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRole } from "@/lib/hooks/useRole";
+import { useCachedRole } from "@/lib/context/RoleProvider";
 import clsx from "clsx";
 import {
   Leaf,
@@ -33,7 +33,7 @@ interface NavItem {
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { role, hasPendingRequest, isAuthority, loading } = useRole();
+  const { role, hasPendingRequest, isAuthority, loading } = useCachedRole();
 
   const getRoleIcon = (role: string | null) => {
     if (isAuthority) return Shield;
