@@ -6,6 +6,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useRouter } from "next/navigation";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokensByRole } from "@/lib/hooks/useTokensByRole";
+import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
 import { createToken } from "@/lib/solana/instructions";
 import { formatAddress } from "@/lib/utils/format";
 import { Settings, FileText, Hash, Leaf, Loader2, Check } from "lucide-react";
@@ -15,6 +16,7 @@ export default function CreateTokenFactoryPage() {
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { tokens: producerTokens } = useTokensByRole("producer");
+  const { balances } = useTokenBalances(publicKey ?? undefined);
 
   const [metadata, setMetadata] = useState("");
   const [amount, setAmount] = useState<string>("");
@@ -22,10 +24,12 @@ export default function CreateTokenFactoryPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const availableSourceTokens = useMemo(
-    () => producerTokens.filter((t) => t.creatorRole === "producer" && t.status !== "inTransfer"),
-    [producerTokens]
-  );
+  const availableSourceTokens = useMemo(() => {
+    const ownedMints = new Set(balances.map((b) => b.tokenMint.toString()));
+    return producerTokens.filter(
+      (t) => t.creatorRole === "producer" && ownedMints.has(t.mint.toString())
+    );
+  }, [producerTokens, balances]);
 
   const handleSourceToggle = (tokenMint: string) => {
     setSelectedSources((prev) =>
