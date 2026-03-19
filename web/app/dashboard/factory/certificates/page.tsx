@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useCachedRole } from "@/lib/context/RoleProvider";
-import { useTokens } from "@/lib/hooks/useTokens";
+import { useAvailableTokens } from "@/lib/hooks/useAvailableTokens";
 import { useCertificates } from "@/lib/hooks/useCertificates";
 import { issueCertificate, revokeCertificate } from "@/lib/solana/instructions";
 import { CertificateForm } from "@/components/certificate/CertificateForm";
@@ -18,7 +18,7 @@ export default function CertificatesPage() {
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { role, isAuthority, loading: roleLoading } = useCachedRole();
-  const { tokens, loading: tokensLoading } = useTokens(publicKey!);
+  const { tokens, loading: tokensLoading } = useAvailableTokens(publicKey!);
   const { certificates, loading: certsLoading, refetch } = useCertificates();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedMint, setSelectedMint] = useState<PublicKey | undefined>();

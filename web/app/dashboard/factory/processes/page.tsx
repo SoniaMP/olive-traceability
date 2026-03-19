@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useCachedRole } from "@/lib/context/RoleProvider";
-import { useTokens } from "@/lib/hooks/useTokens";
+import { useAvailableTokens } from "@/lib/hooks/useAvailableTokens";
 import { useProcesses } from "@/lib/hooks/useProcesses";
 import { recordProcess } from "@/lib/solana/instructions";
 import { ProcessForm } from "@/components/process/ProcessForm";
@@ -18,7 +18,7 @@ export default function ProcessesPage() {
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { role, loading: roleLoading } = useCachedRole();
-  const { tokens, loading: tokensLoading } = useTokens(publicKey!);
+  const { tokens, loading: tokensLoading } = useAvailableTokens(publicKey!);
   const { processes, loading: processesLoading, refetch } = useProcesses();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedMint, setSelectedMint] = useState<PublicKey | undefined>();

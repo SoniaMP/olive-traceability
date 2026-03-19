@@ -61,7 +61,7 @@ export default function MyTokensPage() {
             <p className="text-lg text-olive-500">Loading your tokens...</p>
           </div>
         ) : activeTab === "inventory" ? (
-          <InventoryTab balances={activeBalances} onTransfer={handleTransfer} onCreateToken={() => router.push("/dashboard/producer/create-token")} />
+          <InventoryTab balances={activeBalances} tokens={tokens} onTransfer={handleTransfer} onCreateToken={() => router.push("/dashboard/producer/create-token")} />
         ) : (
           <ProductsTab tokens={tokens} holders={holders} rolesByWallet={rolesByWallet} />
         )}
@@ -95,7 +95,11 @@ function TabBar({ activeTab, onTabChange, counts }: { activeTab: Tab; onTabChang
   );
 }
 
-function InventoryTab({ balances, onTransfer, onCreateToken }: { balances: TokenBalance[]; onTransfer: (b: TokenBalance) => void; onCreateToken: () => void }) {
+function InventoryTab({ balances, tokens, onTransfer, onCreateToken }: { balances: TokenBalance[]; tokens: import("@/lib/hooks/useTokens").Token[]; onTransfer: (b: TokenBalance) => void; onCreateToken: () => void }) {
+  const tokensByMint = new Map(
+    tokens.map((t) => [t.mint.toString(), t])
+  );
+
   if (balances.length === 0) {
     return (
       <div className="bg-white border border-cream-200 rounded-lg p-10 text-center">
@@ -113,9 +117,18 @@ function InventoryTab({ balances, onTransfer, onCreateToken }: { balances: Token
 
   return (
     <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-      {balances.map((balance) => (
-        <TokenBalanceCard key={balance.tokenMint.toString()} balance={balance} totalSupply={balance.balance} onTransfer={onTransfer} />
-      ))}
+      {balances.map((balance) => {
+        const token = tokensByMint.get(balance.tokenMint.toString());
+        return (
+          <TokenBalanceCard
+            key={balance.tokenMint.toString()}
+            balance={balance}
+            totalSupply={token?.totalSupply ?? balance.balance}
+            metadata={token?.metadata}
+            onTransfer={onTransfer}
+          />
+        );
+      })}
     </div>
   );
 }
