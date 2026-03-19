@@ -54,8 +54,10 @@ export default function FactoryTransfersPage() {
               return {
                 mint: balance.tokenMint, totalSupply: balance.balance,
                 metadata: traceToken?.metadata || balance.tokenMint.toString(),
-                creator: publicKey!, creatorRole: "factory", processCount: 0,
-                certificateCount: 0, status: "created", sourceTokens: [],
+                creator: publicKey!, creatorRole: "factory",
+                processCount: traceToken?.processCount ?? 0,
+                certificateCount: traceToken?.certificateCount ?? 0,
+                status: "created", sourceTokens: [],
                 createdAt: balance.lastUpdated, pda: balance.pda,
               };
             } catch {
@@ -133,7 +135,7 @@ export default function FactoryTransfersPage() {
         <div>
           <h2 className="text-xl font-semibold text-olive-800 mb-4">Initiate Transfer</h2>
           {program && publicKey ? (
-            <TransferForm program={program} from={publicKey} tokens={tokens} onSuccess={() => { refetchTransfers(); }} />
+            <TransferForm program={program} from={publicKey} tokens={tokens} senderRole="factory" onSuccess={() => { refetchTransfers(); }} />
           ) : (
             <div className="text-olive-500">Connect wallet to transfer tokens</div>
           )}

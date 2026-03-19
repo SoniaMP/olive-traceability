@@ -305,6 +305,126 @@ describe("traza", () => {
     expect(cert.status.revoked).to.not.be.undefined;
   });
 
+  it("Factory transfer rejected when process_count === 0", async () => {
+    const rawMint = Keypair.generate();
+    await program.methods
+      .createToken(new anchor.BN(10), "Unprocessed token")
+      .remainingAccounts([
+        {
+          pubkey: traceTokenPda(producerMint.publicKey),
+          isSigner: false,
+          isWritable: false,
+        },
+      ])
+      .accounts({
+        traceToken: traceTokenPda(rawMint.publicKey),
+        creatorBalance: tokenBalancePda(rawMint.publicKey, factoryKeypair.publicKey),
+        mint: rawMint.publicKey,
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        creator: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair, rawMint])
+      .rpc();
+
+    try {
+      await program.methods
+        .initiateTransfer(new anchor.BN(5))
+        .accounts({
+          traceToken: traceTokenPda(rawMint.publicKey),
+          fromBalance: tokenBalancePda(rawMint.publicKey, factoryKeypair.publicKey),
+          pendingTransfer: pendingTransferPda(rawMint.publicKey, factoryKeypair.publicKey, retailerKeypair.publicKey),
+          fromRoleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+          to: retailerKeypair.publicKey,
+          toRoleRegistry: roleRegistryPda(retailerKeypair.publicKey),
+          from: factoryKeypair.publicKey,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([factoryKeypair])
+        .rpc();
+      expect.fail("Should have rejected transfer without processes");
+    } catch (err: any) {
+      expect(err.error.errorCode.code).to.equal("FactoryTransferRequiresProcess");
+    }
+  });
+
+  it("Factory transfer rejected when certificate_count === 0", async () => {
+    const certMint = Keypair.generate();
+    await program.methods
+      .createToken(new anchor.BN(10), "Processed but uncertified")
+      .remainingAccounts([
+        {
+          pubkey: traceTokenPda(producerMint.publicKey),
+          isSigner: false,
+          isWritable: false,
+        },
+      ])
+      .accounts({
+        traceToken: traceTokenPda(certMint.publicKey),
+        creatorBalance: tokenBalancePda(certMint.publicKey, factoryKeypair.publicKey),
+        mint: certMint.publicKey,
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        creator: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair, certMint])
+      .rpc();
+
+    await program.methods
+      .recordProcess("Lavado", "Planta Jaen", new anchor.BN(10), new anchor.BN(10), "OK")
+      .accounts({
+        traceToken: traceTokenPda(certMint.publicKey),
+        process: processPda(certMint.publicKey, 0),
+        roleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        operator: factoryKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([factoryKeypair])
+      .rpc();
+
+    try {
+      await program.methods
+        .initiateTransfer(new anchor.BN(5))
+        .accounts({
+          traceToken: traceTokenPda(certMint.publicKey),
+          fromBalance: tokenBalancePda(certMint.publicKey, factoryKeypair.publicKey),
+          pendingTransfer: pendingTransferPda(certMint.publicKey, factoryKeypair.publicKey, retailerKeypair.publicKey),
+          fromRoleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+          to: retailerKeypair.publicKey,
+          toRoleRegistry: roleRegistryPda(retailerKeypair.publicKey),
+          from: factoryKeypair.publicKey,
+          systemProgram: SystemProgram.programId,
+        })
+        .signers([factoryKeypair])
+        .rpc();
+      expect.fail("Should have rejected transfer without certificates");
+    } catch (err: any) {
+      expect(err.error.errorCode.code).to.equal("FactoryTransferRequiresCertificate");
+    }
+  });
+
+  it("Producer -> Factory transfer unaffected by restriction", async () => {
+    await program.methods
+      .initiateTransfer(new anchor.BN(100))
+      .accounts({
+        traceToken: traceTokenPda(producerMint.publicKey),
+        fromBalance: tokenBalancePda(producerMint.publicKey, producerKeypair.publicKey),
+        pendingTransfer: pendingTransferPda(producerMint.publicKey, producerKeypair.publicKey, factoryKeypair.publicKey),
+        fromRoleRegistry: roleRegistryPda(producerKeypair.publicKey),
+        to: factoryKeypair.publicKey,
+        toRoleRegistry: roleRegistryPda(factoryKeypair.publicKey),
+        from: producerKeypair.publicKey,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([producerKeypair])
+      .rpc();
+
+    const pending = await program.account.pendingTransfer.fetch(
+      pendingTransferPda(producerMint.publicKey, producerKeypair.publicKey, factoryKeypair.publicKey),
+    );
+    expect(pending.amount.toNumber()).to.equal(100);
+  });
+
   it("Full transfer flow: Factory -> Retailer -> Consumer", async () => {
     // Factory -> Retailer
     await program.methods

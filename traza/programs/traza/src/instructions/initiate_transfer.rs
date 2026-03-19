@@ -20,6 +20,17 @@ pub fn handler(ctx: Context<InitiateTransfer>, amount: u64) -> Result<()> {
     );
     require!(valid, error::TrazaError::InvalidTransferPath);
 
+    if *from_role == Role::Factory {
+        require!(
+            ctx.accounts.trace_token.process_count > 0,
+            error::TrazaError::FactoryTransferRequiresProcess
+        );
+        require!(
+            ctx.accounts.trace_token.certificate_count > 0,
+            error::TrazaError::FactoryTransferRequiresCertificate
+        );
+    }
+
     let clock = Clock::get()?;
     let (_, bump) = Pubkey::find_program_address(
         &[

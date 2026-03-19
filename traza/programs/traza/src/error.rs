@@ -73,4 +73,10 @@ pub enum TrazaError {
 
     #[msg("Expiry date must be in the future")]
     InvalidExpiryDate,
+
+    #[msg("Token must have at least one recorded process before Factory transfer")]
+    FactoryTransferRequiresProcess,
+
+    #[msg("Token must have at least one certificate before Factory transfer")]
+    FactoryTransferRequiresCertificate,
 }
