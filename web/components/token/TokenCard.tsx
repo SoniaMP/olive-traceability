@@ -82,11 +82,11 @@ export function TokenCard({ token, currentProcess, certificates, currentHolders,
             {certificates.map((cert, i) => (
               <li key={i} className="flex justify-between items-center text-xs">
                 <span className="text-olive-600">{cert.certType}</span>
-                <span className={`font-medium ${
-                  cert.status === "valid" ? "text-olive-700" :
-                  cert.status === "expired" ? "text-gold-600" :
-                  cert.status === "revoked" ? "text-red-700" :
-                  "text-olive-500"
+                <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                  cert.status === "valid" ? "bg-olive-100 text-olive-800" :
+                  cert.status === "expired" ? "bg-gold-100 text-gold-600" :
+                  cert.status === "revoked" ? "bg-red-100 text-red-800" :
+                  "bg-cream-100 text-olive-500"
                 }`}>{cert.status}</span>
               </li>
             ))}

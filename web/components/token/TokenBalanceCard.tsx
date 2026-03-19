@@ -112,16 +112,18 @@ export function TokenBalanceCard({
 }
 
 function CertificateRow({ certType, status }: CertificateSummary) {
-  const statusStyle: Record<string, string> = {
-    valid: "text-olive-700",
-    expired: "text-gold-600",
-    revoked: "text-red-700",
+  const chipStyle: Record<string, string> = {
+    valid: "bg-olive-100 text-olive-800",
+    expired: "bg-gold-100 text-gold-600",
+    revoked: "bg-red-100 text-red-800",
   };
 
   return (
     <li className="flex justify-between items-center text-xs">
       <span className="text-olive-600">{certType}</span>
-      <span className={`font-medium ${statusStyle[status] || "text-olive-500"}`}>{status}</span>
+      <span className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${chipStyle[status] || "bg-cream-100 text-olive-500"}`}>
+        {status}
+      </span>
     </li>
   );
 }
