@@ -1,12 +1,15 @@
 "use client";
 
 import { TokenBalance } from "@/lib/hooks/useTokenBalances";
+import { CertificateSummary } from "@/lib/utils/tokenTraceability";
 import { formatAddress, formatAmount } from "@/lib/utils/format";
 
 interface TokenBalanceCardProps {
   balance: TokenBalance;
   totalSupply: bigint;
   metadata?: string;
+  currentProcess?: string;
+  certificates?: CertificateSummary[];
   onTransfer?: (balance: TokenBalance) => void;
 }
 
@@ -14,6 +17,8 @@ export function TokenBalanceCard({
   balance,
   totalSupply,
   metadata,
+  currentProcess,
+  certificates,
   onTransfer,
 }: TokenBalanceCardProps) {
   const percentage =
@@ -50,6 +55,24 @@ export function TokenBalanceCard({
         </div>
       </div>
 
+      {currentProcess && (
+        <div className="flex justify-between items-center mb-3">
+          <p className="text-xs text-olive-400">Current process</p>
+          <p className="text-sm font-medium text-olive-700">{currentProcess}</p>
+        </div>
+      )}
+
+      {certificates && certificates.length > 0 && (
+        <div className="mb-3">
+          <p className="text-xs text-olive-400 mb-1.5">Certificates</p>
+          <ul className="space-y-1">
+            {certificates.map((cert, i) => (
+              <CertificateRow key={i} certType={cert.certType} status={cert.status} />
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="mb-3">
         <div className="flex justify-between items-center mb-1.5">
           <p className="text-xs text-olive-400">Your Ownership</p>
@@ -85,5 +108,20 @@ export function TokenBalanceCard({
         </button>
       )}
     </div>
+  );
+}
+
+function CertificateRow({ certType, status }: CertificateSummary) {
+  const statusStyle: Record<string, string> = {
+    valid: "text-olive-700",
+    expired: "text-gold-600",
+    revoked: "text-red-700",
+  };
+
+  return (
+    <li className="flex justify-between items-center text-xs">
+      <span className="text-olive-600">{certType}</span>
+      <span className={`font-medium ${statusStyle[status] || "text-olive-500"}`}>{status}</span>
+    </li>
   );
 }

@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useTokenBalances, TokenBalance } from "@/lib/hooks/useTokenBalances";
 import { useTokens } from "@/lib/hooks/useTokens";
 import { useTokenHolders } from "@/lib/hooks/useTokenHolders";
 import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
+import { useProcesses } from "@/lib/hooks/useProcesses";
+import { useCertificates } from "@/lib/hooks/useCertificates";
+import { buildLatestProcessMap, buildCertificatesByTokenMap, CertificateSummary } from "@/lib/utils/tokenTraceability";
 import { TokenBalanceCard } from "@/components/token/TokenBalanceCard";
 import { TokenCard } from "@/components/token/TokenCard";
 import { Loader2, Package, Leaf } from "lucide-react";
@@ -20,7 +23,12 @@ export default function MyTokensPage() {
   const { tokens, loading: tokensLoading } = useTokens(publicKey!);
   const { holders } = useTokenHolders(tokens.map((t) => t.mint));
   const { validatedRoles } = useValidatedRoles();
+  const { processes } = useProcesses();
+  const { certificates } = useCertificates();
   const [activeTab, setActiveTab] = useState<Tab>("inventory");
+
+  const latestProcessMap = useMemo(() => buildLatestProcessMap(processes), [processes]);
+  const certificatesMap = useMemo(() => buildCertificatesByTokenMap(certificates), [certificates]);
 
   const rolesByWallet = new Map(
     validatedRoles.map((r) => [r.walletFull, r.role])
@@ -61,9 +69,9 @@ export default function MyTokensPage() {
             <p className="text-lg text-olive-500">Loading your tokens...</p>
           </div>
         ) : activeTab === "inventory" ? (
-          <InventoryTab balances={activeBalances} tokens={tokens} onTransfer={handleTransfer} onCreateToken={() => router.push("/dashboard/producer/create-token")} />
+          <InventoryTab balances={activeBalances} tokens={tokens} latestProcessMap={latestProcessMap} certificatesMap={certificatesMap} onTransfer={handleTransfer} onCreateToken={() => router.push("/dashboard/producer/create-token")} />
         ) : (
-          <ProductsTab tokens={tokens} holders={holders} rolesByWallet={rolesByWallet} />
+          <ProductsTab tokens={tokens} holders={holders} rolesByWallet={rolesByWallet} latestProcessMap={latestProcessMap} certificatesMap={certificatesMap} />
         )}
       </div>
     </div>
@@ -95,10 +103,17 @@ function TabBar({ activeTab, onTabChange, counts }: { activeTab: Tab; onTabChang
   );
 }
 
-function InventoryTab({ balances, tokens, onTransfer, onCreateToken }: { balances: TokenBalance[]; tokens: import("@/lib/hooks/useTokens").Token[]; onTransfer: (b: TokenBalance) => void; onCreateToken: () => void }) {
-  const tokensByMint = new Map(
-    tokens.map((t) => [t.mint.toString(), t])
-  );
+interface InventoryTabProps {
+  balances: TokenBalance[];
+  tokens: import("@/lib/hooks/useTokens").Token[];
+  latestProcessMap: Map<string, string>;
+  certificatesMap: Map<string, CertificateSummary[]>;
+  onTransfer: (b: TokenBalance) => void;
+  onCreateToken: () => void;
+}
+
+function InventoryTab({ balances, tokens, latestProcessMap, certificatesMap, onTransfer, onCreateToken }: InventoryTabProps) {
+  const tokensByMint = new Map(tokens.map((t) => [t.mint.toString(), t]));
 
   if (balances.length === 0) {
     return (
@@ -118,13 +133,16 @@ function InventoryTab({ balances, tokens, onTransfer, onCreateToken }: { balance
   return (
     <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
       {balances.map((balance) => {
-        const token = tokensByMint.get(balance.tokenMint.toString());
+        const mintKey = balance.tokenMint.toString();
+        const token = tokensByMint.get(mintKey);
         return (
           <TokenBalanceCard
-            key={balance.tokenMint.toString()}
+            key={mintKey}
             balance={balance}
             totalSupply={token?.totalSupply ?? balance.balance}
             metadata={token?.metadata}
+            currentProcess={latestProcessMap.get(mintKey)}
+            certificates={certificatesMap.get(mintKey)}
             onTransfer={onTransfer}
           />
         );
@@ -133,7 +151,15 @@ function InventoryTab({ balances, tokens, onTransfer, onCreateToken }: { balance
   );
 }
 
-function ProductsTab({ tokens, holders, rolesByWallet }: { tokens: import("@/lib/hooks/useTokens").Token[]; holders: Map<string, import("@/lib/hooks/useTokenHolders").TokenHolder[]>; rolesByWallet: Map<string, string> }) {
+interface ProductsTabProps {
+  tokens: import("@/lib/hooks/useTokens").Token[];
+  holders: Map<string, import("@/lib/hooks/useTokenHolders").TokenHolder[]>;
+  rolesByWallet: Map<string, string>;
+  latestProcessMap: Map<string, string>;
+  certificatesMap: Map<string, CertificateSummary[]>;
+}
+
+function ProductsTab({ tokens, holders, rolesByWallet, latestProcessMap, certificatesMap }: ProductsTabProps) {
   if (tokens.length === 0) {
     return (
       <div className="bg-white border border-cream-200 rounded-lg p-10 text-center">
@@ -148,9 +174,19 @@ function ProductsTab({ tokens, holders, rolesByWallet }: { tokens: import("@/lib
 
   return (
     <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-      {tokens.map((token) => (
-        <TokenCard key={token.pda.toString()} token={token} currentHolders={holders.get(token.mint.toString())} rolesByWallet={rolesByWallet} />
-      ))}
+      {tokens.map((token) => {
+        const mintKey = token.mint.toString();
+        return (
+          <TokenCard
+            key={token.pda.toString()}
+            token={token}
+            currentProcess={latestProcessMap.get(mintKey)}
+            certificates={certificatesMap.get(mintKey)}
+            currentHolders={holders.get(mintKey)}
+            rolesByWallet={rolesByWallet}
+          />
+        );
+      })}
     </div>
   );
 }

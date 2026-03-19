@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokenBalances, TokenBalance } from "@/lib/hooks/useTokenBalances";
+import { useProcesses } from "@/lib/hooks/useProcesses";
+import { useCertificates } from "@/lib/hooks/useCertificates";
+import { buildLatestProcessMap, buildCertificatesByTokenMap } from "@/lib/utils/tokenTraceability";
 import { TokenBalanceCard } from "@/components/token/TokenBalanceCard";
 import { Loader2, ShoppingCart, Search, ArrowLeftRight } from "lucide-react";
 
@@ -19,8 +22,13 @@ export default function ConsumerMyTokensPage() {
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { balances, loading, error } = useTokenBalances(publicKey!);
+  const { processes } = useProcesses();
+  const { certificates } = useCertificates();
   const [tokensInfo, setTokensInfo] = useState<TokenInfo[]>([]);
   const [enriching, setEnriching] = useState(false);
+
+  const latestProcessMap = useMemo(() => buildLatestProcessMap(processes), [processes]);
+  const certificatesMap = useMemo(() => buildCertificatesByTokenMap(certificates), [certificates]);
 
   useEffect(() => {
     const enrichBalances = async () => {
@@ -92,9 +100,19 @@ export default function ConsumerMyTokensPage() {
               </p>
             </div>
             <div className="grid gap-6 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-              {tokensInfo.map((info) => (
-                <TokenBalanceCard key={info.balance.tokenMint.toString()} balance={info.balance} totalSupply={info.totalSupply} metadata={info.metadata} />
-              ))}
+              {tokensInfo.map((info) => {
+                const mintKey = info.balance.tokenMint.toString();
+                return (
+                  <TokenBalanceCard
+                    key={mintKey}
+                    balance={info.balance}
+                    totalSupply={info.totalSupply}
+                    metadata={info.metadata}
+                    currentProcess={latestProcessMap.get(mintKey)}
+                    certificates={certificatesMap.get(mintKey)}
+                  />
+                );
+              })}
             </div>
           </div>
         )}

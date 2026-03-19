@@ -2,17 +2,20 @@
 
 import { Token } from "@/lib/hooks/useTokens";
 import { TokenHolder } from "@/lib/hooks/useTokenHolders";
+import { CertificateSummary } from "@/lib/utils/tokenTraceability";
 import { formatAddress, formatRole, formatAmount } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
 
 interface TokenCardProps {
   token: Token;
+  currentProcess?: string;
+  certificates?: CertificateSummary[];
   currentHolders?: TokenHolder[];
   rolesByWallet?: Map<string, string>;
   onTransfer?: (token: Token) => void;
 }
 
-export function TokenCard({ token, currentHolders, rolesByWallet, onTransfer }: TokenCardProps) {
+export function TokenCard({ token, currentProcess, certificates, currentHolders, rolesByWallet, onTransfer }: TokenCardProps) {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "created":
@@ -63,13 +66,33 @@ export function TokenCard({ token, currentHolders, rolesByWallet, onTransfer }: 
             {formatAmount(token.totalSupply.toString())}
           </p>
         </div>
-        <div>
-          <p className="text-xs text-olive-400">Processes / Certs</p>
-          <p className="text-sm text-olive-700">
-            {token.processCount} / {token.certificateCount}
-          </p>
-        </div>
       </div>
+
+      {currentProcess && (
+        <div className="flex justify-between items-center mb-3">
+          <p className="text-xs text-olive-400">Current process</p>
+          <p className="text-sm font-medium text-olive-700">{currentProcess}</p>
+        </div>
+      )}
+
+      {certificates && certificates.length > 0 && (
+        <div className="mb-3">
+          <p className="text-xs text-olive-400 mb-1.5">Certificates</p>
+          <ul className="space-y-1">
+            {certificates.map((cert, i) => (
+              <li key={i} className="flex justify-between items-center text-xs">
+                <span className="text-olive-600">{cert.certType}</span>
+                <span className={`font-medium ${
+                  cert.status === "valid" ? "text-olive-700" :
+                  cert.status === "expired" ? "text-gold-600" :
+                  cert.status === "revoked" ? "text-red-700" :
+                  "text-olive-500"
+                }`}>{cert.status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {token.sourceTokens.length > 0 && (
         <div className="mb-3 p-2.5 bg-cream-50 rounded-md">
