@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTransfers } from "@/lib/hooks/useTransfers";
 import { acceptTransfer } from "@/lib/solana/instructions";
-import { formatAddress, formatAmount } from "@/lib/utils/format";
+import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
+import { formatAddress, formatAmount, formatRole } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
 
 export default function ConsumerTransfersPage() {
@@ -15,6 +16,47 @@ export default function ConsumerTransfersPage() {
 
   const [acceptingTransfer, setAcceptingTransfer] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [metadataByMint, setMetadataByMint] = useState<Map<string, string>>(new Map());
+
+  useEffect(() => {
+    const fetchMetadata = async () => {
+      if (!program || receivedTransfers.length === 0) return;
+      const mints = [...new Set(receivedTransfers.map((t) => t.tokenMint.toString()))];
+      const entries: [string, string][] = [];
+      for (const mint of mints) {
+        try {
+          const accounts = await (program.account as any).traceToken.all([
+            { memcmp: { offset: 8, bytes: mint } },
+          ]);
+          if (accounts.length > 0) {
+            entries.push([mint, accounts[0].account.metadata]);
+          }
+        } catch { /* skip */ }
+      }
+      setMetadataByMint(new Map(entries));
+    };
+    fetchMetadata();
+  }, [program, receivedTransfers]);
+
+  const getTokenLabel = (mint: string) =>
+    metadataByMint.get(mint) || formatAddress(mint);
+
+  const { validatedRoles } = useValidatedRoles();
+  const rolesByWallet = new Map(
+    validatedRoles.map((r) => [r.walletFull, r.role])
+  );
+
+  const renderWallet = (address: string) => {
+    const role = rolesByWallet.get(address);
+    return (
+      <span className="inline-flex items-center gap-1.5">
+        {role && <span className="font-medium text-olive-700">{formatRole(role)}</span>}
+        <span className="bg-cream-100 text-olive-500 px-1.5 py-0.5 rounded-full text-[10px] font-mono">
+          {formatAddress(address)}
+        </span>
+      </span>
+    );
+  };
 
   const handleAcceptTransfer = async (tokenMint: string, sender: string) => {
     if (!program || !publicKey) return;
@@ -49,16 +91,16 @@ export default function ConsumerTransfersPage() {
             <div key={transfer.pda.toString()} className="bg-white border border-cream-200 rounded-lg p-4">
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <p className="font-semibold text-olive-800">{formatAddress(transfer.tokenMint.toString())}</p>
+                  <p className="font-semibold text-olive-800">{getTokenLabel(transfer.tokenMint.toString())}</p>
                   <p className="text-sm text-olive-500">Amount: {formatAmount(transfer.amount)}</p>
                 </div>
                 <span className="text-xs text-olive-400">
                   {formatDistance(new Date(transfer.initiatedAt * 1000), new Date(), { addSuffix: true })}
                 </span>
               </div>
-              <div className="text-xs text-olive-400 space-y-1">
-                <p>From: {formatAddress(transfer.from.toString())}</p>
-                <p>To: {formatAddress(transfer.to.toString())}</p>
+              <div className="text-xs text-olive-400 space-y-1.5">
+                <p>From: {renderWallet(transfer.from.toString())}</p>
+                <p>To: {renderWallet(transfer.to.toString())}</p>
               </div>
               <button
                 onClick={() => handleAcceptTransfer(transfer.tokenMint.toString(), transfer.from.toString())}
