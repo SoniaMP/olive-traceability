@@ -1,6 +1,7 @@
 {
   "license": "ISC",
   "scripts": {
+    "setup": "npx ts-node --transpile-only scripts/setup.ts",
     "lint:fix": "prettier */*.js \"*/**/*{.js,.ts}\" -w",
     "lint": "prettier */*.js \"*/**/*{.js,.ts}\" --check"
   },
