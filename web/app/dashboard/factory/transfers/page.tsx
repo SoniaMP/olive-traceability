@@ -7,6 +7,7 @@ import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
 import { useTransfers } from "@/lib/hooks/useTransfers";
 import { acceptTransfer } from "@/lib/solana/instructions";
 import { TransferForm } from "@/components/transfer/TransferForm";
+import { AvailableTokensSummary } from "@/components/transfer/AvailableTokensSummary";
 import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
 import { formatAddress, formatAmount, formatRole } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
@@ -134,6 +135,7 @@ export default function FactoryTransfersPage() {
       <div className="grid gap-8 lg:grid-cols-2">
         <div>
           <h2 className="text-xl font-semibold text-olive-800 mb-4">Initiate Transfer</h2>
+          <AvailableTokensSummary tokens={tokens.map((t: any) => ({ mint: t.mint.toString(), metadata: t.metadata, balance: t.totalSupply }))} />
           {program && publicKey ? (
             <TransferForm program={program} from={publicKey} tokens={tokens} senderRole="factory" onSuccess={() => { refetchTransfers(); }} />
           ) : (

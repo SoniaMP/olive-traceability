@@ -5,13 +5,16 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTransfers } from "@/lib/hooks/useTransfers";
 import { acceptTransfer } from "@/lib/solana/instructions";
+import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
 import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
+import { AvailableTokensSummary } from "@/components/transfer/AvailableTokensSummary";
 import { formatAddress, formatAmount, formatRole } from "@/lib/utils/format";
 import { formatDistance } from "date-fns";
 
 export default function ConsumerTransfersPage() {
   const { publicKey } = useWallet();
   const { program } = useProgram();
+  const { balances } = useTokenBalances(publicKey!);
   const { receivedTransfers, refetch } = useTransfers(publicKey!);
 
   const [acceptingTransfer, setAcceptingTransfer] = useState<string | null>(null);
@@ -20,8 +23,11 @@ export default function ConsumerTransfersPage() {
 
   useEffect(() => {
     const fetchMetadata = async () => {
-      if (!program || receivedTransfers.length === 0) return;
-      const mints = [...new Set(receivedTransfers.map((t) => t.tokenMint.toString()))];
+      if (!program) return;
+      const transferMints = receivedTransfers.map((t) => t.tokenMint.toString());
+      const balanceMints = balances.map((b) => b.tokenMint.toString());
+      const mints = [...new Set([...transferMints, ...balanceMints])];
+      if (mints.length === 0) return;
       const entries: [string, string][] = [];
       for (const mint of mints) {
         try {
@@ -36,7 +42,7 @@ export default function ConsumerTransfersPage() {
       setMetadataByMint(new Map(entries));
     };
     fetchMetadata();
-  }, [program, receivedTransfers]);
+  }, [program, receivedTransfers, balances]);
 
   const getTokenLabel = (mint: string) =>
     metadataByMint.get(mint) || formatAddress(mint);
@@ -76,6 +82,14 @@ export default function ConsumerTransfersPage() {
   return (
     <div>
       <h1 className="text-lg font-semibold text-olive-800 mb-8">Incoming Transfers</h1>
+
+      <div className="mb-6">
+        <AvailableTokensSummary tokens={balances.map((b) => ({
+          mint: b.tokenMint.toString(),
+          metadata: metadataByMint.get(b.tokenMint.toString()) || b.tokenMint.toString(),
+          balance: b.balance,
+        }))} />
+      </div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg mb-4">{error}</div>
