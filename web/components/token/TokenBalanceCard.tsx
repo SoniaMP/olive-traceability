@@ -2,7 +2,7 @@
 
 import { TokenBalance } from "@/lib/hooks/useTokenBalances";
 import { CertificateSummary } from "@/lib/utils/tokenTraceability";
-import { formatAddress, formatAmount } from "@/lib/utils/format";
+import { formatAddress, formatAmount, formatRole } from "@/lib/utils/format";
 
 interface TokenBalanceCardProps {
   balance: TokenBalance;
@@ -10,6 +10,7 @@ interface TokenBalanceCardProps {
   metadata?: string;
   currentProcess?: string;
   certificates?: CertificateSummary[];
+  producerAddress?: string;
   onTransfer?: (balance: TokenBalance) => void;
 }
 
@@ -19,6 +20,7 @@ export function TokenBalanceCard({
   metadata,
   currentProcess,
   certificates,
+  producerAddress,
   onTransfer,
 }: TokenBalanceCardProps) {
   const percentage =
@@ -54,6 +56,18 @@ export function TokenBalanceCard({
           </p>
         </div>
       </div>
+
+      {producerAddress && (
+        <div className="flex items-center gap-1.5 mb-3">
+          <p className="text-xs text-olive-400">Origin:</p>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="font-medium text-olive-700 text-xs">{formatRole("producer")}</span>
+            <span className="bg-cream-100 text-olive-500 px-1.5 py-0.5 rounded-full text-[10px] font-mono">
+              {formatAddress(producerAddress)}
+            </span>
+          </span>
+        </div>
+      )}
 
       {currentProcess && (
         <div className="flex justify-between items-center mb-3">

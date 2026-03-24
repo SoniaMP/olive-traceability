@@ -143,6 +143,7 @@ function InventoryTab({ balances, tokens, latestProcessMap, certificatesMap, onT
             metadata={token?.metadata}
             currentProcess={latestProcessMap.get(mintKey)}
             certificates={certificatesMap.get(mintKey)}
+            producerAddress={token?.creator.toString()}
             onTransfer={onTransfer}
           />
         );

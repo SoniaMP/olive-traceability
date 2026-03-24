@@ -6,8 +6,8 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokenBalances, TokenBalance } from "@/lib/hooks/useTokenBalances";
 import { useProcesses } from "@/lib/hooks/useProcesses";
-import { useCertificates } from "@/lib/hooks/useCertificates";
-import { buildLatestProcessMap, buildCertificatesByTokenMap } from "@/lib/utils/tokenTraceability";
+import { buildLatestProcessMap, CertificateSummary } from "@/lib/utils/tokenTraceability";
+import { resolveProducer, collectSupplyChainCertificates } from "@/lib/utils/resolveProducer";
 import { TokenBalanceCard } from "@/components/token/TokenBalanceCard";
 import { Loader2, ShoppingBag, Package, ArrowLeftRight } from "lucide-react";
 
@@ -15,6 +15,8 @@ interface TokenInfo {
   balance: TokenBalance;
   metadata: string;
   totalSupply: bigint;
+  producerAddress?: string;
+  certificates: CertificateSummary[];
 }
 
 export default function RetailerMyTokensPage() {
@@ -23,12 +25,10 @@ export default function RetailerMyTokensPage() {
   const { program } = useProgram();
   const { balances, loading, error } = useTokenBalances(publicKey!);
   const { processes } = useProcesses();
-  const { certificates } = useCertificates();
   const [tokensInfo, setTokensInfo] = useState<TokenInfo[]>([]);
   const [enriching, setEnriching] = useState(false);
 
   const latestProcessMap = useMemo(() => buildLatestProcessMap(processes), [processes]);
-  const certificatesMap = useMemo(() => buildCertificatesByTokenMap(certificates), [certificates]);
 
   useEffect(() => {
     const enrichBalances = async () => {
@@ -41,15 +41,23 @@ export default function RetailerMyTokensPage() {
               const tokenAccounts = await (program.account as any).traceToken.all([
                 { memcmp: { offset: 8, bytes: balance.tokenMint.toBase58() } },
               ]);
-              if (tokenAccounts.length === 0) return { balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance };
+              if (tokenAccounts.length === 0) return { balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance, certificates: [] };
               const traceToken = await (program.account as any).traceToken.fetch(tokenAccounts[0].publicKey);
-              return { balance, metadata: traceToken.metadata || balance.tokenMint.toString(), totalSupply: BigInt(traceToken.totalSupply.toString()) };
-            } catch { return { balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance }; }
+              const producerAddress = await resolveProducer(program, tokenAccounts);
+              const certificates = await collectSupplyChainCertificates(program, tokenAccounts);
+              return {
+                balance,
+                metadata: traceToken.metadata || balance.tokenMint.toString(),
+                totalSupply: BigInt(traceToken.totalSupply.toString()),
+                producerAddress,
+                certificates,
+              };
+            } catch { return { balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance, certificates: [] }; }
           })
         );
         setTokensInfo(enriched);
       } catch {
-        setTokensInfo(balances.map((balance) => ({ balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance })));
+        setTokensInfo(balances.map((balance) => ({ balance, metadata: balance.tokenMint.toString(), totalSupply: balance.balance, certificates: [] })));
       } finally { setEnriching(false); }
     };
     enrichBalances();
@@ -113,7 +121,8 @@ export default function RetailerMyTokensPage() {
                     totalSupply={info.totalSupply}
                     metadata={info.metadata}
                     currentProcess={latestProcessMap.get(mintKey)}
-                    certificates={certificatesMap.get(mintKey)}
+                    certificates={info.certificates}
+                    producerAddress={info.producerAddress}
                     onTransfer={handleTransfer}
                   />
                 );
