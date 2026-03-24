@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
@@ -13,6 +14,16 @@ import { useValidatedRoles } from "@/lib/hooks/useValidatedRoles";
 import { formatAddress, formatAmount } from "@/lib/utils/format";
 
 export default function RetailerTransfersPage() {
+  return (
+    <Suspense>
+      <RetailerTransfersContent />
+    </Suspense>
+  );
+}
+
+function RetailerTransfersContent() {
+  const searchParams = useSearchParams();
+  const initialTokenMint = searchParams.get("tokenMint") ?? undefined;
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { balances, refetch: refetchBalances } = useTokenBalances(publicKey!);
@@ -97,7 +108,7 @@ export default function RetailerTransfersPage() {
         <div>
           <h2 className="text-xl font-semibold text-olive-800 mb-4">Transfer to Consumer</h2>
           {program && publicKey ? (
-            <TransferForm program={program} from={publicKey} tokens={tokens} onSuccess={() => { refetchTransfers(); }} />
+            <TransferForm program={program} from={publicKey} tokens={tokens} initialTokenMint={initialTokenMint} onSuccess={() => { refetchTransfers(); }} />
           ) : (
             <div className="text-olive-500">Connect wallet to transfer tokens</div>
           )}

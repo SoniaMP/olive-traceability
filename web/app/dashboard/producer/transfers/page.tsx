@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useProgram } from "@/lib/context/ProgramProvider";
 import { useTokenBalances } from "@/lib/hooks/useTokenBalances";
@@ -13,6 +14,16 @@ import { formatDistance } from "date-fns";
 import { ArrowLeftRight, Send, Inbox, Mail, Loader2 } from "lucide-react";
 
 export default function TransfersPage() {
+  return (
+    <Suspense>
+      <TransfersPageContent />
+    </Suspense>
+  );
+}
+
+function TransfersPageContent() {
+  const searchParams = useSearchParams();
+  const initialTokenMint = searchParams.get("tokenMint") ?? undefined;
   const { publicKey } = useWallet();
   const { program } = useProgram();
   const { balances, refetch: refetchBalances } = useTokenBalances(publicKey!);
@@ -149,7 +160,7 @@ export default function TransfersPage() {
               <Send className="h-5 w-5" /> Send Token
             </h2>
             {program && publicKey ? (
-              <TransferForm program={program} from={publicKey} tokens={tokens} onSuccess={() => { refetchTransfers(); }} />
+              <TransferForm program={program} from={publicKey} tokens={tokens} initialTokenMint={initialTokenMint} onSuccess={() => { refetchTransfers(); }} />
             ) : (
               <div className="text-olive-400">Connect wallet to transfer tokens</div>
             )}

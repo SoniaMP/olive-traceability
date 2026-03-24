@@ -14,11 +14,12 @@ interface TransferFormProps {
   from: PublicKey;
   tokens: Token[];
   senderRole?: string;
+  initialTokenMint?: string;
   onSuccess?: () => void;
 }
 
-export function TransferForm({ program, from, tokens, senderRole, onSuccess }: TransferFormProps) {
-  const [selectedTokenMint, setSelectedTokenMint] = useState("");
+export function TransferForm({ program, from, tokens, senderRole, initialTokenMint, onSuccess }: TransferFormProps) {
+  const [selectedTokenMint, setSelectedTokenMint] = useState(initialTokenMint ?? "");
   const [transferAmount, setTransferAmount] = useState("");
   const [recipientAddress, setRecipientAddress] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

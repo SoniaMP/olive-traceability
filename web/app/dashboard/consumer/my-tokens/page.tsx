@@ -46,10 +46,6 @@ export default function ConsumerMyTokensPage() {
               const traceToken = await (program.account as any).traceToken.fetch(tokenAccounts[0].publicKey);
               const producerAddress = await resolveProducer(program, tokenAccounts);
               const certificates = await collectSupplyChainCertificates(program, tokenAccounts);
-              console.log("[consumer/my-tokens] mint:", balance.tokenMint.toBase58(),
-                "sourceTokens:", traceToken.sourceTokens?.map((s: any) => s.toString()),
-                "producerAddress:", producerAddress,
-                "certificates:", certificates);
               return {
                 balance,
                 metadata: traceToken.metadata || balance.tokenMint.toString(),
